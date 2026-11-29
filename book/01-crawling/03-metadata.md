@@ -25,7 +25,7 @@ m1 = unified.load_json("m1_final_corpus")
 OWNERS = ["huynh-nhi", "man-nhi", "hoang", "trong", "khang"]
 ```
 
-Bước T2 của pipeline lấy metadata của từng bài báo đã được khám phá ở bước T1 (mục 1.2): tiêu đề, danh sách tác giả, nơi công bố và ngày nộp của từng phiên bản. Kết quả của mỗi bài là một bản ghi `Result` với `step = "metadata"` theo schema 1.2. Chính bản ghi này quyết định bước T3 (mục 1.4) phải tải nguồn của những phiên bản nào. Mã nguồn nằm trong `src/arxiv_pipeline/metadata/`: `api.py` gửi request và phân tích XML, `service.py` đóng gói kết quả thành `Result`.
+Sau khi đã có danh sách bài báo (mục 1.2), nhóm lấy metadata của từng bài: tiêu đề, danh sách tác giả, nơi công bố và ngày nộp của từng phiên bản. Danh sách phiên bản thu được ở bước này cũng quyết định nhóm sẽ tải nguồn TeX của những phiên bản nào ở mục 1.4.
 
 ## 1. Nguồn dữ liệu: OAI-PMH định dạng `arXivRaw`
 
@@ -39,7 +39,7 @@ arXiv cung cấp hai cách đọc metadata bằng máy: Atom API (`export.arxiv.
 | Nơi công bố | `journal_ref` | `journal-ref` |
 | Bài đã bị xóa | Không rõ ràng | Header có `status="deleted"` |
 
-Đề yêu cầu bảng `papers` có cả `submission_date` và `revised_dates`, tức ngày của mọi phiên bản sửa đổi. Atom API chỉ cho biết ngày v1 và ngày của phiên bản cuối, nên không chứng minh được ngày của các phiên bản ở giữa. `arXivRaw` liệt kê từng phiên bản với ngày riêng, vì vậy đây là nguồn có đủ thông tin.
+Đề yêu cầu bảng `papers` có cả `submission_date` và `revised_dates`, tức ngày của mọi phiên bản sửa đổi. Atom API chỉ cho biết ngày v1 và ngày của phiên bản cuối, nên không biết được ngày của các phiên bản ở giữa. `arXivRaw` liệt kê từng phiên bản với ngày riêng, vì vậy đây là nguồn có đủ thông tin.
 
 Mỗi bài cần đúng một request `GetRecord`:
 
@@ -60,57 +60,54 @@ Phần lõi của một phản hồi có dạng (rút gọn, minh họa):
 </arXivRaw>
 ```
 
-Client chỉ dùng thư viện chuẩn của Python (`urllib.request`, `xml.etree.ElementTree`), không dùng `requests`. Client áp dụng chung quy tắc giãn cách và thử lại với bước T1: tối thiểu 3 giây giữa hai request theo điều khoản sử dụng API của arXiv, tối đa 3 lần thử. Chỉ HTTP 429 được ghi là `rate_limited`. Các mã 500, 502, 503, 504 là `remote_error` có thể thử lại (503 là cơ chế điều tiết lưu lượng của OAI-PMH). Lỗi kết nối là `network_error`. Client tôn trọng header `Retry-After`, và giữa các lần thử thời gian chờ tăng dần 3 rồi 6 giây.
+Theo điều khoản sử dụng API của arXiv, hai request cách nhau tối thiểu 3 giây. Mỗi bài được thử tối đa 3 lần, thời gian chờ giữa các lần tăng dần (3 rồi 6 giây), và nếu arXiv gửi kèm thời gian yêu cầu chờ (`Retry-After`) thì nhóm chờ đúng thời gian đó. Các lỗi tạm thời như máy chủ quá tải (HTTP 429, 503) hay mất kết nối được thử lại; lỗi do bản thân phản hồi sai thì không.
 
-## 2. Kiểm tra phản hồi trước khi tin
+## 2. Kiểm tra phản hồi trước khi dùng
 
-Parser từ chối mọi phản hồi không chắc chắn nói về đúng bài đang hỏi:
+Một phản hồi chỉ được dùng khi chắc chắn nó nói về đúng bài đang hỏi:
 
-- Phản hồi rỗng, lớn hơn 16 MiB, có DTD hoặc `<!ENTITY>` (để chống tấn công XML), hoặc không phải XML hợp lệ thì bị ghi là `invalid_payload`.
+- Phản hồi rỗng, lớn hơn 16 MiB, có khai báo DTD hoặc `<!ENTITY>` (để chống tấn công XML), hoặc không phải XML hợp lệ thì bị loại.
 - Phần tử `<request>` và header của record phải nêu đúng `oai:arXiv.org:<arxiv_id>`, và `<id>` trong `arXivRaw` phải trùng với ID được hỏi.
-- Khi OAI trả lỗi `idDoesNotExist` cho đúng ID được hỏi, hoặc record có `status="deleted"`, kết quả là `not_found`.
-- Một trường xuất hiện hai lần (ví dụ hai `<title>`), một phiên bản có hai `<date>`, nhãn phiên bản không đúng dạng `vN` hoặc một phiên bản bị lặp đều bị ghi là `invalid_payload`.
+- Khi OAI trả lỗi `idDoesNotExist` cho đúng ID được hỏi, hoặc record có `status="deleted"`, bài được ghi nhận là không tồn tại.
+- Một trường xuất hiện hai lần (ví dụ hai `<title>`), một phiên bản có hai `<date>`, nhãn phiên bản không đúng dạng `vN` hoặc một phiên bản bị lặp đều khiến phản hồi bị loại.
 
 ## 3. Các trường lấy được
 
-| Trường trong `Result.data` | Lấy từ `arXivRaw` | Ghi chú |
+| Trường | Lấy từ `arXivRaw` | Ghi chú |
 |---|---|---|
 | `arxiv_id` | `<id>` | Đã đối chiếu với ID được hỏi |
-| `title` | `<title>` | Gộp khoảng trắng; rỗng thì là `null` |
+| `title` | `<title>` | Gộp khoảng trắng; rỗng thì để trống |
 | `authors` | `<authors>` | Danh sách tên, theo quy tắc tách ở dưới |
 | `submission_date` | `<date>` của v1 | Chuẩn ISO 8601 UTC, ví dụ `2024-09-05T17:59:59Z` |
 | `revised_dates` | `<date>` của v2…vN | Theo thứ tự phiên bản |
-| `venue` | `<journal-ref>` | `null` nếu bài chưa đăng ở đâu |
-| `versions` | mọi `<version>` | Danh sách `{version, submitted_at}`, sắp theo số phiên bản |
-| `versions_complete` | tính toán | Xem mục lịch sử phiên bản |
+| `venue` | `<journal-ref>` | Để trống nếu bài chưa đăng ở đâu |
+| Danh sách phiên bản | mọi `<version>` | Số phiên bản kèm ngày nộp, sắp theo số phiên bản |
 
-Ngày dạng `Thu, 5 Sep 2024 17:59:59 GMT` được đổi sang UTC. Ngày không đọc được hoặc không có múi giờ được để `null`; parser không tự gán múi giờ.
+Ngày dạng `Thu, 5 Sep 2024 17:59:59 GMT` được đổi sang UTC. Ngày không đọc được hoặc không có múi giờ được để trống; nhóm không tự gán múi giờ.
 
 ## 4. Quy tắc tách tác giả
 
-Trường `<authors>` của arXiv là chuỗi tự do do tác giả nhập, nên hàm `_split_authors` xử lý theo các quy tắc sau:
+Trường `<authors>` của arXiv là chuỗi tự do do tác giả nhập, nên nhóm tách tên theo các quy tắc sau:
 
 1. Dấu phẩy và chữ ` and ` dùng để tách các tên.
 2. Phần trong ngoặc tròn là đơn vị công tác và bị bỏ, kể cả ngoặc lồng nhau. Ví dụ `A (1), B (1 and 2), C (2) ((1) Univ X, (2) Lab Y)` cho ra `["A", "B", "C"]`.
 3. Dấu phẩy nằm trong nhóm LaTeX `{...}` không tách tên.
 4. Hậu tố `Jr.`, `Sr.`, `II`, `III`, `IV`… được nối vào tên đứng trước (`Smith, Jr.` là một người), để không làm tăng số tác giả.
 5. Tên nhóm hợp tác, như `ATLAS Collaboration: A, B` hay `A, B, for the ATLAS Collaboration`, được giữ thành một mục riêng.
-6. Hàm trả `null` (không biết) thay vì một danh sách sai khi trường rỗng, ngoặc không cân, có dấu `;` hoặc `:` không thuộc tên, hoặc danh sách bị cắt bằng `et al.`.
+6. Danh sách tác giả được để trống (không biết) thay vì ghi một danh sách sai khi trường rỗng, ngoặc không cân, có dấu `;` hoặc `:` không thuộc tên, hoặc danh sách bị cắt bằng `et al.`.
 
-Nhóm ưu tiên ghi thiếu hơn ghi sai: một danh sách tác giả `null` hiện trong `missing_fields` và được thống kê, còn một danh sách sai thì không ai phát hiện được.
+Nhóm ưu tiên ghi thiếu hơn ghi sai: một danh sách tác giả để trống được đếm là thiếu trường và xuất hiện trong thống kê, còn một danh sách sai thì không ai phát hiện được.
 
-## 5. Trạng thái của Result metadata
+## 5. Kết quả của mỗi bài
 
-| Trạng thái (status) | Điều kiện | Trường data | Trường error |
-|---|---|---|---|
-| `success` | Phân tích được, không thiếu trường bắt buộc và `versions_complete = true` | đầy đủ | `null` |
-| `partial` | Phân tích được nhưng thiếu trường (`missing_fields` khác rỗng) hoặc lịch sử phiên bản chưa đủ | có | `null` |
-| `not_found` | arXiv xác nhận không có bài (`idDoesNotExist` hoặc `deleted`) | `null` | `not_found` |
-| `failed` | Mọi lỗi còn lại: mạng, 429, 5xx, phản hồi không hợp lệ | `null` | mã lỗi tương ứng |
+| Kết quả | Điều kiện | Dữ liệu |
+|---|---|---|
+| Thành công | Phân tích được, đủ trường bắt buộc và lịch sử phiên bản đầy đủ | Đầy đủ |
+| Thiếu một phần | Phân tích được nhưng thiếu trường hoặc lịch sử phiên bản chưa đủ | Có, kèm danh sách trường thiếu |
+| Không tồn tại | arXiv xác nhận không có bài (`idDoesNotExist` hoặc `deleted`) | Không có |
+| Lỗi | Mọi lỗi còn lại: mạng, máy chủ quá tải, phản hồi không hợp lệ | Không có |
 
-Lỗi mạng không bao giờ được ghi thành `not_found`; chỉ khi arXiv trả lời rõ ràng rằng bài không tồn tại thì mới kết luận như vậy. Các trường bắt buộc được kiểm tra là `title`, `authors`, `submission_date`, ngày của từng phiên bản và dãy phiên bản. Trường thiếu được ghi bằng JSON Pointer tính từ gốc `Result`, ví dụ `/data/authors` hay `/data/versions/1/submitted_at`. `venue` không bắt buộc vì nhiều bài chưa được đăng tạp chí.
-
-Bộ handoff chỉ nhận kết quả `success` hoặc `partial` cho bước metadata. Kết quả `not_found`/`failed` vẫn được ghi trong `events.jsonl` và được runner thử lại ở lượt sau.
+Lỗi mạng không bao giờ được ghi thành "không tồn tại"; chỉ khi arXiv trả lời rõ ràng rằng bài không có thì mới kết luận như vậy. Các trường bắt buộc là tiêu đề, tác giả, ngày nộp, ngày của từng phiên bản và dãy phiên bản. `venue` không bắt buộc vì nhiều bài chưa được đăng tạp chí. Chỉ kết quả thành công hoặc thiếu một phần được đưa vào dữ liệu; những bài bị lỗi được thử lại ở lần chạy sau.
 
 ### 5.1. Kết quả chốt trên 25,000 bài
 
@@ -119,7 +116,7 @@ Sau khi cả năm thành viên hoàn tất dải ID của mình, corpus chốt c
 ```{code-cell} python
 :tags: [remove-input]
 :label: tbl-1-3-owner
-:caption: Metadata và phiên bản theo từng thành viên (nguồn m1_final_corpus.json)
+:caption: Metadata và phiên bản theo từng thành viên
 rows = []
 for o in OWNERS:
     d = m1["by_owner"][o]
@@ -147,11 +144,11 @@ pd.DataFrame(rows + [tot])
 
 ## 6. Lịch sử phiên bản
 
-Lịch sử phiên bản là đầu vào của bước tải nguồn. Bước T3 chỉ tải những phiên bản đã được metadata xác minh, và bộ kiểm tra handoff báo lỗi nếu có nguồn của một phiên bản không nằm trong `versions` (mục 1.7). Vì vậy `versions_complete` chỉ đúng khi cả ba điều kiện sau thỏa:
+Lịch sử phiên bản là đầu vào của bước tải nguồn: nhóm chỉ tải nguồn của những phiên bản đã được metadata xác nhận, và coi là lỗi nếu có nguồn của một phiên bản không có trong danh sách này (mục 1.7). Vì vậy lịch sử phiên bản của một bài chỉ được coi là đầy đủ khi thỏa cả ba điều kiện:
 
-1. Liên tục: các phiên bản là đúng 1, 2, …, N, không thiếu v1 và không có khoảng trống. Pipeline không bao giờ tự chèn một phiên bản mà arXiv không liệt kê.
-2. Đủ ngày: mọi phiên bản đều có `submitted_at`.
-3. Không bất thường thứ tự ngày: xét theo số phiên bản, ngày của phiên bản sau không được sớm hơn phiên bản trước (hàm `version_date_order_issues`); ngày bằng nhau được chấp nhận. Khi có bất thường, dữ liệu gốc không bị sắp xếp lại; mô tả bất thường được ghi vào `provenance.version_date_order` để người đọc kiểm tra.
+1. Liên tục: các phiên bản là đúng 1, 2, …, N, không thiếu v1 và không có khoảng trống. Nhóm không bao giờ tự thêm một phiên bản mà arXiv không liệt kê.
+2. Đủ ngày: mọi phiên bản đều có ngày nộp.
+3. Ngày đúng thứ tự: xét theo số phiên bản, ngày của phiên bản sau không được sớm hơn phiên bản trước; ngày bằng nhau được chấp nhận. Khi thứ tự bất thường, dữ liệu gốc được giữ nguyên thứ tự, kèm ghi chú để kiểm tra.
 
 Trên corpus chốt, 14,341 bài (57.36%) chỉ có một phiên bản và 10,659 bài (42.64%) có từ hai phiên bản trở lên; bài nhiều phiên bản nhất có 13 phiên bản. Có 4,284 bài (17.14%) ghi `venue` ([](#fig-1-3-versions)).
 
@@ -172,9 +169,9 @@ fig.update_layout(
 unified.render_plotly(fig, height=360)
 ```
 
-## 7. Nguồn gốc dữ liệu (provenance)
+## 7. Nguồn gốc dữ liệu
 
-Mỗi `Result` metadata ghi `provenance` gồm endpoint, URL request đầy đủ, `metadata_prefix = arXivRaw`, đường dẫn trang tóm tắt `arxiv.org/abs/<id>` và mô tả phương pháp. Nhờ vậy, mọi giá trị trong bảng `papers` (mục 1.7) đều truy ngược được về đúng request đã tạo ra nó.
+Với mỗi bài, nhóm lưu lại URL request đã gửi tới OAI-PMH và đường dẫn trang tóm tắt `arxiv.org/abs/<id>`. Nhờ vậy, mọi giá trị trong bảng `papers` (mục 1.7) đều truy ngược được về đúng request đã tạo ra nó.
 
 ## 8. Tài liệu tham khảo
 

@@ -25,13 +25,13 @@ m2 = unified.load_json("m2_unified_summary")
 
 Chương 1 kết thúc với một kho nguồn TeX/BibTeX được lưu theo từng phiên bản của mỗi bài báo (mục 1.4), kèm metadata và lịch sử phiên bản (mục 1.3). Chương 2 mô tả cách biến kho nguồn này thành dữ liệu có cấu trúc: mỗi phiên bản của một bài được phân tích thành một cây phân cấp, nội dung được làm sạch và chuẩn hóa, các mục tài liệu tham khảo được đưa về BibTeX thống nhất, và phần trùng lặp giữa các phiên bản được gộp lại.
 
-Kết quả chốt: pipeline phân tích thành công 22,961 / 25,000 bài (91.84%) và 37,967 / 40,896 phiên bản (92.84%). Phần còn lại là các bài và phiên bản không có TeX (PDF-only, DOCX) nên được ghi nhận là rỗng. Đầu ra gồm 11,098,189 phần tử, 16,185,255 cạnh phân cấp và 975,674 dòng BibTeX.
+Kết quả chốt: nhóm phân tích thành công 22,961 / 25,000 bài (91.84%) và 37,967 / 40,896 phiên bản (92.84%). Phần còn lại là các bài và phiên bản không có TeX (PDF-only, DOCX) nên được ghi nhận là rỗng. Đầu ra gồm 11,098,189 phần tử, 16,185,255 cạnh phân cấp và 975,674 dòng BibTeX.
 
 ## 1. Đầu vào từ Milestone 1
 
 - Nguồn TeX/BibTeX của từng phiên bản: chỉ gồm file `.tex` và `.bib`; các lệnh `\begin{figure}`, `\includegraphics` vẫn còn trong TeX dù file hình đã bị bỏ (mục 1.4).
 - Danh sách phiên bản của mỗi bài, lấy từ metadata đã được xác minh (mục 1.3).
-- Phiên bản không có TeX (`unsupported`: chỉ có PDF, DOCX hoặc gói không có `.tex`) vẫn có bản ghi rỗng. Theo đề, những phiên bản này không sinh phần tử nào nhưng phải được ghi nhận là rỗng và tính vào độ phủ phiên bản, không bị bỏ qua.
+- Phiên bản không có TeX (chỉ có PDF, DOCX hoặc gói không có `.tex`) vẫn có bản ghi rỗng. Theo đề, những phiên bản này không sinh phần tử nào nhưng phải được ghi nhận là rỗng và tính vào độ phủ phiên bản.
 
 ## 2. Ba thách thức của TeX trên arXiv
 
@@ -39,7 +39,7 @@ Nguồn của arXiv là mã do hàng chục nghìn tác giả tự viết, nên 
 
 1. Một bài là nhiều file, và không rõ file nào là gốc. Gói nguồn có thể chứa nhiều file `.tex` (chương, phụ lục, bản nháp, mẫu tạp chí). Chỉ một file chứa `\documentclass` là tệp gốc thật, và các file khác được kéo vào bằng `\input`/`\include`. Chọn nhầm gốc làm cả cây sai. Việc chọn gốc và mở rộng `\input` an toàn được mô tả ở mục 2.1.
 2. Nội dung lẫn với lệnh định dạng và toán. Một câu văn xen kẽ `\textbf{}`, `\cite{}`, công thức nội dòng `$...$`, macro tự định nghĩa. Dấu chấm trong `e.g.`, `Fig.` hay trong công thức làm tách câu theo quy tắc đơn giản bị sai. Phải làm sạch mà không phá vùng toán, rồi mới tách câu (mục 2.2).
-3. Tài liệu tham khảo ở nhiều dạng khác nhau. Trên 25,000 bài, nguồn tham khảo gồm file `.bib` (14,152 bài), `\bibitem` ngay trong `.tex` (4,846 bài), cả hai (262 bài), chỉ có `.bbl` do BibTeX sinh sẵn mà bị lọc mất nên không còn danh mục (`bbl_missing`, 3,182 bài), và không có danh mục nào (2,558 bài).
+3. Tài liệu tham khảo ở nhiều dạng khác nhau. Trên 25,000 bài, nguồn tham khảo gồm file `.bib` (14,152 bài), `\bibitem` ngay trong `.tex` (4,846 bài), cả hai (262 bài), chỉ có `.bbl` do BibTeX sinh sẵn mà bị lọc mất nên không còn danh mục (3,182 bài), và không có danh mục nào (2,558 bài).
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -68,7 +68,7 @@ unified.render_plotly(fig, height=340)
 
 Cách làm tự nhiên là dựng cây trước, khử trùng lặp, rồi mới xử lý tài liệu tham khảo. Nhóm làm ngược lại, vì khử trùng lặp dựa trên nội dung, mà nội dung chứa lệnh `\cite{key}`. Hai phiên bản của một bài có thể dùng hai khóa khác nhau cho cùng một tài liệu (`ye2019privkv` ở v1, `Ye2019PrivKV` ở v2); nếu chưa thống nhất khóa thì cùng một câu bị coi là hai câu khác nhau và không được gộp.
 
-Vì vậy pipeline chạy theo thứ tự sau:
+Vì vậy nhóm xử lý theo thứ tự sau:
 
 1. Trích xuất và hợp nhất BibTeX từ `.bib`, `\bibitem` (và các dạng tương đương) của mọi phiên bản, gộp các mục trùng thành một khóa duy nhất cho mỗi bài.
 2. Viết lại mọi `\cite{}` trong TeX sang khóa đã hợp nhất.
@@ -111,4 +111,4 @@ Ba bảng theo đề, mô tả chi tiết ở mục 2.5, tổng dung lượng Pa
 | [2.4 Benchmark](04-benchmark.md) | Thời gian chạy toàn bộ, thời gian trung bình mỗi bài, RAM tối đa trên Colab CPU |
 | [2.5 Bảng dữ liệu](05-bang-du-lieu.md) | Cột, kiểu và quan hệ của ba bảng `elements`, `hierarchy`, `bibtex`, kèm 12 dòng mẫu thật |
 
-Các mục 2.1 đến 2.3 nối tiếp nhau theo thứ tự xử lý: dựng cây (2.1), chuẩn hóa và gộp (2.2), rồi đo kết quả (2.3). Người chỉ cần biết dạng dữ liệu đầu ra có thể đọc thẳng mục 2.5.
+Người chỉ cần biết dạng dữ liệu đầu ra có thể đọc thẳng mục 2.5.

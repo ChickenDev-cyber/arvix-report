@@ -26,11 +26,11 @@ m3 = unified.load_json("m3_unified_summary")
 OWNERS = ["huynh-nhi", "man-nhi", "hoang", "trong", "khang"]
 ```
 
-Mục này trình bày bước kiểm kê nguồn đầu vào từ Milestone 1 và 2 (`inventory.json`) và hợp đồng toàn vẹn khóa `(arxiv_id, citation_key)` trước khi trích xuất đặc trưng. Mô-đun này (`prep`) là tầng đầu tiên của Chương 3. Nó kiểm tra rằng mọi tầng sau đọc đúng dữ liệu, đúng phiên bản và các bảng nối được với nhau, trước khi bước tạo nhãn và trích xuất đặc trưng bắt đầu.
+Mục này trình bày việc kiểm kê dữ liệu đầu vào từ Milestone 1 và 2, cùng các ràng buộc khóa `(arxiv_id, citation_key)` cần thỏa trước khi trích xuất đặc trưng. Đây là khâu đầu tiên của Chương 3: nó bảo đảm các khâu sau đọc đúng dữ liệu, đúng phiên bản và các bảng nối được với nhau.
 
 ## 1. Đầu vào và phạm vi
 
-Mô-đun nhận đầu ra của hai milestone trước, mỗi thành viên một bộ cho dải 5000 bài của mình:
+Chương 3 dùng đầu ra của hai milestone trước, mỗi thành viên một bộ cho dải 5000 bài của mình:
 
 | Nguồn | Bảng | Vai trò trong Chương 3 |
 |---|---|---|
@@ -40,34 +40,30 @@ Mô-đun nhận đầu ra của hai milestone trước, mỗi thành viên một
 | Milestone 2 | `hierarchy` | Cây phân cấp của từng phiên bản |
 | Milestone 2 | `bibtex` | Tập mục tham khảo $\mathcal{E}_p$ đã hợp nhất của bài $p$ |
 
-Lần chạy chính thức dùng chế độ `full`, `seed = 42`, cho cả năm owner (`hoang`, `huynh-nhi`, `khang`, `man-nhi`, `trong`), với mỗi owner một snapshot `m1:corpus + m2:parquet`. Mã nguồn được ghim ở commit `8345a27b495d2afa2730959529e76da93a3edd4f`.
+Lần chạy chính thức dùng toàn bộ dữ liệu của cả năm thành viên, với hạt giống ngẫu nhiên cố định `seed = 42` để kết quả lặp lại được.
 
-## 2. Kiểm kê bằng `inventory.json`
+## 2. Kiểm kê dữ liệu đầu vào
 
-Trước khi đọc dữ liệu, mô-đun lập một bản kiểm kê (`inventory.json`) liệt kê mọi file đầu vào và đối chiếu SHA-256 của từng file. Mục đích là để mọi kết quả ở các mục sau truy ngược được về đúng byte đầu vào, và để phát hiện ngay nếu có file bị sửa, thiếu hoặc lẫn giữa các owner.
+Trước khi đọc dữ liệu, nhóm lập danh sách mọi file đầu vào và tính mã băm SHA-256 của từng file. Mục đích là để mọi kết quả ở các mục sau truy ngược được về đúng dữ liệu đầu vào, và để phát hiện ngay nếu có file bị sửa, bị thiếu hoặc bị lẫn giữa các thành viên.
 
-Lần chạy chính thức băm 159 file đầu vào. Cùng với bản kiểm kê, tổ hợp nhãn cuối cùng cũng có dấu vân tay riêng (`labels_sha256`):
+Lần chạy chính thức kiểm kê 159 file đầu vào. Bộ nhãn cuối cùng cũng được tính mã băm riêng, để các mục sau dùng đúng một bộ nhãn duy nhất.
 
 ```{code-cell} python
 :tags: [remove-input]
 :label: tbl-3-1-runconfig
-:caption: Cấu hình và dấu vân tay của lần chạy Milestone 3 (nguồn m3_unified_summary.json)
+:caption: Thông tin lần chạy chính thức của Milestone 3
 rc = m3["run_config"]
 pd.DataFrame([
-    {"Mục": "Chế độ", "Giá trị": rc["mode"]},
-    {"Mục": "Hạt giống (seed)", "Giá trị": rc["seed"]},
-    {"Mục": "Số owner", "Giá trị": len(rc["owners"])},
-    {"Mục": "Số file đầu vào đã băm SHA-256", "Giá trị": rc["input_files_hashed_count"]},
-    {"Mục": "Phiên bản mã nguồn", "Giá trị": rc["code_revision"][:7]},
-    {"Mục": "labels_sha256", "Giá trị": rc["labels_sha256"][:16] + "…"},
-    {"Mục": "Trạng thái", "Giá trị": f'{rc["status"]} / đánh giá {rc["evaluation_status"]}'},
-    {"Mục": "Thời gian chạy toàn pipeline", "Giá trị": f'{rc["elapsed_seconds"]:.2f} s ({rc["elapsed_minutes"]} phút)'},
+    {"Mục": "Hạt giống ngẫu nhiên (seed)", "Giá trị": rc["seed"]},
+    {"Mục": "Số thành viên", "Giá trị": len(rc["owners"])},
+    {"Mục": "Số file đầu vào đã kiểm kê (SHA-256)", "Giá trị": rc["input_files_hashed_count"]},
+    {"Mục": "Thời gian chạy toàn bộ Chương 3", "Giá trị": f'{rc["elapsed_minutes"]} phút'},
 ])
 ```
 
-## 3. Hợp đồng khóa `(arxiv_id, citation_key)`
+## 3. Ràng buộc khóa `(arxiv_id, citation_key)`
 
-Bài toán của Chương 3 là với mỗi mục BibTeX trong bài $p$, tìm bài arXiv tương ứng trong danh sách tham khảo của $p$. Để làm được, bốn bảng phải nối với nhau qua các khóa sau, và mô-đun kiểm tra chúng trước khi chuyển sang bước tạo nhãn:
+Bài toán của Chương 3 là với mỗi mục BibTeX trong bài $p$, tìm bài arXiv tương ứng trong danh sách tham khảo của $p$. Để làm được, các bảng phải nối với nhau qua các khóa sau, và nhóm kiểm tra chúng trước khi chuyển sang bước gán nhãn:
 
 | Quan hệ | Khóa nối | Ý nghĩa |
 |---|---|---|
@@ -103,8 +99,8 @@ Mỗi mục BibTeX (ví dụ `bassily2015local`, "Local, private, efficient prot
 
 Không phải bài nào cũng đi tiếp được: một bài chỉ có dòng trong bảng `predictions` khi có cả mục BibTeX (để làm truy vấn) lẫn danh sách tham khảo arXiv (để làm đích). Trong pool 2,525 bài (25 gán nhãn thủ công và 2,500 tự động), 1,934 bài có dòng dự đoán và 591 bài thì không, vì thiếu BibTeX:
 
-- 201 bài không có phiên bản TeX nào phân tích được (`no_parsed_tex_versions`);
-- 390 bài có TeX nhưng không trích ra được mục BibTeX nào (`has_tex_but_no_bibtex`).
+- 201 bài không có phiên bản TeX nào phân tích được;
+- 390 bài có TeX nhưng không trích ra được mục BibTeX nào.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -120,8 +116,8 @@ fig.update_layout(barmode="stack", yaxis_title="Số bài", margin=dict(t=30, b=
 unified.render_plotly(fig, height=340)
 ```
 
-Các số này khớp với thống kê ở Chương 2: trên 25,000 bài, 19,204 bài có BibTeX (`total_papers_with_bibtex`), còn 2,558 bài không có danh mục tham khảo nào và 3,182 bài chỉ có `.bbl` đã bị lọc ở bước tải nguồn (mục 1.4), nên những bài thuộc hai nhóm này không có dòng dự đoán.
+Các số này khớp với thống kê ở Chương 2: trên 25,000 bài, 19,204 bài có BibTeX, còn 2,558 bài không có danh mục tham khảo nào và 3,182 bài chỉ có `.bbl` đã bị lọc ở bước tải nguồn (mục 1.4), nên những bài thuộc hai nhóm này không có dòng dự đoán.
 
 ## 5. Kết quả kiểm tra và bàn giao
 
-Khi cả ba kiểm tra ở trên (băm đầu vào, hợp đồng khóa, độ phủ) đều đạt, mô-đun bàn giao cho tầng gán nhãn (mục 3.2) một tập dữ liệu đã được cố định bằng dấu vân tay. Kiểm định cuối ở mục 3.5 xác nhận 0 lỗi toàn vẹn trên toàn bộ bảng dự đoán.
+Khi cả ba kiểm tra ở trên (kiểm kê đầu vào, ràng buộc khóa, độ phủ) đều đạt, bước gán nhãn (mục 3.2) nhận một tập dữ liệu đã được cố định bằng mã băm. Kiểm định cuối ở mục 3.5 xác nhận không có lỗi toàn vẹn nào trên toàn bộ bảng dự đoán.

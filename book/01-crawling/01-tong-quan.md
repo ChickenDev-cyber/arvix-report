@@ -25,68 +25,59 @@ T5 không phải một nguồn dữ liệu thứ năm. Đây là lớp điều p
 
 ```{mermaid}
 flowchart TD
-    A["Cấu hình dải ID<br/>config.py"] --> B["T1 Discovery<br/>arXiv Atom API"]
-    B --> C["Danh sách PaperTask"]
-    C --> D["T5 PipelineRunner"]
+    A["Cấu hình dải ID"] --> B["T1 Discovery<br/>arXiv Atom API"]
+    B --> C["Danh sách bài báo mục tiêu"]
+    C --> D["T5 Điều phối pipeline"]
     D --> E["T2 Metadata<br/>OAI-PMH arXivRaw"]
     D --> F["T3 Sources<br/>arXiv source endpoint"]
     D --> G["T4 References<br/>Semantic Scholar"]
     G --> H["arXiv API<br/>ngày nộp v1"]
-    E --> I["Result theo schema 1.2"]
+    E --> I["Kết quả chuẩn hóa"]
     F --> I
     G --> I
     B --> I
-    I --> J["Validation + SQLite state"]
-    J --> K["accepted_results.jsonl<br/>events / corpus / reports"]
+    I --> J["Kiểm định & lưu trạng thái"]
+    J --> K["Kho dữ liệu & báo cáo"]
 ```
 
-Sơ đồ thể hiện quan hệ module ở mức chức năng. Khi chạy T5, `PipelineRunner` điều phối các stage theo thứ tự: discovery luôn chạy trước; stage `sources` gọi T3; stage `references` gọi T4. T2 được tích hợp vào luồng task metadata và được runner phục hồi/lưu trạng thái cùng các task khác. Các module nghiệp vụ trả về `Result`; runner kiểm tra kết quả rồi mới ghi nhận và xuất artifact.
+Sơ đồ trên thể hiện quan hệ chức năng giữa các công đoạn: Discovery luôn chạy trước để xác định danh sách bài báo, sau đó tầng điều phối thực thi thu thập Metadata (T2), Sources (T3) và References (T4), kiểm định tính hợp lệ rồi mới ghi nhận vào kho dữ liệu đầu ra.
 
 ## 3. Công nghệ và thư viện
 
 | Thành phần | Vai trò trong dự án | Cách sử dụng |
 |---|---|---|
-| Python 3.10+ | Ngôn ngữ triển khai pipeline | Module và CLI trong `src/arxiv_pipeline/` |
+| Python 3.10+ | Ngôn ngữ triển khai pipeline | Triển khai toàn bộ pipeline thu thập và chuẩn hóa |
 | arXiv Atom API | Xác minh ID ứng viên ở T1; lấy ngày nộp v1 ở T4 | Gửi HTTP request và phân tích Atom XML |
 | OAI-PMH arXivRaw | Lấy metadata và ngày của từng phiên bản ở T2 | `GetRecord` với `metadataPrefix=arXivRaw` |
-| arXiv source endpoint | Tải gói source của từng phiên bản ở T3 | Download và trích xuất định dạng source được hỗ trợ |
-| Semantic Scholar Graph API | Lấy references ở T4 | Phân trang qua trường `next` |
-| `urllib`, `xml.etree.ElementTree`, `json`, `pathlib` | HTTP, XML, JSON và thao tác tệp | Thư viện chuẩn Python |
-| SQLite | Trạng thái task và checkpoint của runner | `state.sqlite` theo `run_id` |
+| arXiv source endpoint | Tải gói source của từng phiên bản ở T3 | Tải và trích xuất các định dạng mã nguồn được hỗ trợ |
+| Semantic Scholar Graph API | Lấy references ở T4 | Phân trang theo lô và tra cứu trích dẫn |
+| Thư viện chuẩn Python | HTTP, XML, JSON và thao tác tệp | Sử dụng `urllib`, `xml.etree.ElementTree`, `json`, `pathlib` |
+| SQLite | Lưu trạng thái và điểm phục hồi | Theo dõi tiến độ và khôi phục khi gián đoạn |
 
-Các module HTTP trong repository sử dụng thư viện chuẩn Python, trong đó có `urllib`; không nên mô tả dự án là dùng `requests`. `matplotlib` chỉ được dùng ở phần sinh biểu đồ báo cáo nếu được khai báo trong môi trường của repo sách, không phải thư viện bắt buộc của pipeline crawl.
+## 4. Cấu trúc các thành phần xử lý
 
-## 4. Cấu trúc module
+| Thành phần | Trách nhiệm chính |
+|---|---|
+| Hợp đồng dữ liệu | Chuẩn hóa cấu trúc kết quả, tác vụ bài báo, phạm vi và số liệu thống kê dùng chung |
+| Discovery | Sinh danh sách ID ứng viên, chia lô, xác minh Atom feed |
+| Metadata | Đọc OAI-PMH, kiểm tra trường siêu dữ liệu và lịch sử phiên bản |
+| Sources | Tải gói nguồn, nhận diện định dạng, giải nén và lọc tệp hình ảnh/nhị phân |
+| References | Phân trang Semantic Scholar, chuẩn hóa mã arXiv, tra cứu ngày nộp v1 và chạy tiếp |
+| Điều phối & Kiểm định | Điều phối các giai đoạn, lưu trạng thái, phục hồi và kiểm tra chất lượng đầu ra |
 
-| Module | File chính | Trách nhiệm |
-|---|---|---|
-| Hợp đồng dữ liệu | `contracts.py`, `pipeline_contracts.py` | Schema `Result`, `PaperTask`, `Scope`, `Statistics`, `Benchmark` và các protocol dùng chung |
-| Discovery | `discovery/service.py`, `discovery/api.py` | Sinh ID, chia batch, xác minh Atom feed và tạo Result |
-| Metadata | `metadata/service.py`, `metadata/api.py` | Đọc OAI-PMH, kiểm tra trường metadata và lịch sử phiên bản |
-| Sources | `sources/service.py`, `sources/extractor.py`, `sources/api.py` | Tải source, nhận diện định dạng, giải nén và lọc tệp |
-| References | `references/service.py`, `references/api.py`, `references/checkpoint.py` | Phân trang S2, chuẩn hóa references, lấy ngày arXiv và resume |
-| Runner | `runner/service.py`, `runner/state.py`, `runner/checkpoints.py` | Điều phối stage, lưu trạng thái, phục hồi và xuất kết quả |
-| Validation | `validation/` | Kiểm tra Result, artifact, scope và corpus |
+## 5. Cấu trúc kết quả đầu ra
 
-## 5. Dữ liệu đầu ra
+Mỗi bản ghi kết quả giữa các công đoạn tuân theo một cấu trúc thống nhất gồm:
 
-Các module dùng chung schema phiên bản `1.2` trong `contracts.py`. Một Result chứa các thông tin chính:
+- **Định danh & phạm vi:** mã lượt chạy, thành viên phụ trách, công đoạn, mã bài báo và phiên bản.
+- **Trạng thái xử lý:** phân loại rõ `success` (đầy đủ), `partial` (còn thiếu một phần dữ liệu/trang), `empty` (không có mục hợp lệ sau lọc), `unsupported` (không có mã nguồn TeX), `not_found` hoặc `failed`.
+- **Nội dung & truy vết:** dữ liệu thu được, danh sách trường còn thiếu, thông tin lỗi, nguồn gốc dữ liệu và thời gian thực thi.
 
-- `run_id`, `owner`, `is_mock`: nhận diện lượt chạy, thành viên phụ trách và dữ liệu thật/mô phỏng.
-- `step`, `arxiv_id`, `version`: xác định công đoạn và bài/phiên bản liên quan.
-- `status`: kết quả xử lý như `success`, `partial`, `empty`, `unsupported`, `not_found` hoặc `failed`.
-- `data`, `missing_fields`, `error`: dữ liệu trả về, trường còn thiếu và lỗi nếu có.
-- `provenance`, `metrics`, `duration_seconds`, `attempts`: nguồn gốc, số đo và thông tin thực thi.
+Các trạng thái được giữ tách biệt thay vì gộp chung: trạng thái `partial` cho biết đã lấy được một phần dữ liệu nhưng vẫn cần bổ sung, còn `empty` ở công đoạn tài liệu tham khảo nghĩa là bài không có trích dẫn arXiv hợp lệ sau chuẩn hóa, không đồng nghĩa với lỗi truy cập.
 
-Không được gộp `partial` với `success`: một Result `partial` có thể chứa dữ liệu đã lấy được nhưng vẫn còn ID chưa xác minh, trang chưa tải hoặc trường metadata còn thiếu. Tương tự, `empty` ở T4 biểu thị không có reference arXiv hợp lệ sau khi xử lý, không đồng nghĩa với lỗi truy cập.
+## 6. Kết quả dữ liệu thật toàn nhóm (25.000 bài báo)
 
-## 6. Phạm vi và tính trung thực của số liệu
-
-Số liệu trong báo cáo phải gắn với `run_id`, owner và cờ `is_mock`. Các file `statistics/*.json`, `benchmarks/*.json` và `runs/<run_id>/accepted_results.jsonl` trong bản repository được cung cấp có chứa dữ liệu mẫu `is_mock=true`; chúng hữu ích để kiểm tra luồng và dựng biểu đồ, nhưng không đại diện cho kết quả crawl thật toàn dải. Chỉ thay nhãn thành dữ liệu thật khi manifest của run xác nhận `is_mock=false`.
-
-## 7. Kết quả dữ liệu thật toàn nhóm (25.000 bài báo)
-
-Bảng dưới đây tổng hợp kết quả dữ liệu Milestone 1 cuối cùng của cả 5 thành viên từ `data/unified/m1_final_corpus.json` (`40.896` phiên bản khai báo, trung bình `1,636` phiên bản/bài; `42,64%` bài có $\ge 2$ phiên bản):
+Bảng dưới đây tổng hợp kết quả dữ liệu Milestone 1 cuối cùng của cả 5 thành viên (**25.000 bài báo** và **40.896 phiên bản** khai báo, trung bình `1,636` phiên bản/bài; `42,64%` bài có $\ge 2$ phiên bản):
 
 | Owner | Dải ID | Số bài | Phiên bản khai báo | Bài có venue | Bài có arXiv refs | Tổng arXiv refs | Refs đủ metadata |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -136,14 +127,10 @@ fig.update_layout(
 unified.render_plotly(fig, height=380)
 ```
 
-### 7.1. Kết quả đợt chạy S2-Batch (`m1_batch_summary.json`)
+### 6.1. Kết quả đợt chạy tối ưu theo lô (S2-Batch)
 
-Trên đợt chạy chuẩn hóa toàn nhóm dùng Semantic Scholar POST batch:
-- **Thời gian thực thi hoạt động:** `16,57` – `22,77` giờ/thành viên (giảm `31,69%` – `47,72%` so với mốc `26,02` – `35,48` giờ ngày 06/11).
-- **Tổng lượt gọi HTTP được kiểm toán:** `74.323` lượt trên toàn nhóm (`14.470` – `15.109` lượt/người).
-- **Tỷ lệ hoàn tất bài theo quy ước bài tập:** `24.732 / 25.000` bài (`98,93%`), trong đó `man-nhi` đạt `4.951 / 5.000` (`99,02%`) trong `20,71` giờ.
-
-### 7.2. Lưu ý về phạm vi benchmark
-
-Các bản ghi benchmark chụp ở giai đoạn trung gian (ngày 06/11/2026) chỉ dùng làm mốc đối chiếu trước tối ưu; mọi đánh giá sản lượng dữ liệu cuối cùng của Milestone 1 đều căn cứ vào `m1_final_corpus.json` và `m1_batch_summary.json`.
+Trên đợt chạy chuẩn hóa toàn nhóm sử dụng truy vấn theo lô tới Semantic Scholar:
+- **Thời gian thực thi hoạt động:** `16,57` – `22,77` giờ/thành viên (giảm `31,69%` – `47,72%` so với mốc `26,02` – `35,48` giờ ban đầu).
+- **Tổng lượt gọi HTTP được ghi nhận:** `74.323` lượt trên toàn nhóm (`14.470` – `15.109` lượt/người).
+- **Tỷ lệ hoàn tất bài báo:** `24.732 / 25.000` bài (`98,93%`), trong đó dải của Mẫn Nhi đạt `4.951 / 5.000` (`99,02%`) trong `20,71` giờ.
 

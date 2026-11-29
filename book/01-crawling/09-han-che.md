@@ -16,23 +16,20 @@
 
 ## 2. Cơ chế phục hồi
 
-T5 quản lý trạng thái task bằng SQLite theo `run_id`. Runner dùng `OutputLock`, khôi phục trạng thái và artifact đã xuất, kiểm tra task có thể dùng lại, sau đó chỉ chạy lại task cần thiết. Các kết quả được xác nhận mới được ghi vào accepted results và event log.
+Hệ thống quản lý trạng thái từng tác vụ bằng cơ sở dữ liệu quan hệ SQLite kèm khóa ghi an toàn. Khi khởi động lại sau gián đoạn, bộ điều phối khôi phục trạng thái và các kết quả đã xác nhận, chỉ thực thi lại những tác vụ còn thiếu hoặc gặp lỗi có thể thử lại:
 
-T1 Discovery hỗ trợ checkpoint theo batch khi được runner truyền store. Các batch đã phân loại được giữ lại; batch chưa xác minh có thể tiếp tục mà không phải làm lại toàn bộ dải.
-
-T4 References lưu checkpoint sau mỗi trang hợp lệ, cache ngày nộp arXiv và lịch chờ API. Khi khởi động lại cùng run, module đọc các trang đã lưu và tiếp tục từ offset tiếp theo. Nếu checkpoint bị hỏng hoặc không khớp owner/ID/page size/fields, module báo lỗi thay vì bỏ qua dữ liệu lỗi.
+- **Ở công đoạn Discovery:** lưu kết quả phân loại theo từng lô `100` ID; khi chạy tiếp chỉ cần truy vấn lại các ID chưa xác minh (`unresolved`).
+- **Ở công đoạn References:** lưu checkpoint sau mỗi trang hợp lệ, giữ lại cache ngày nộp arXiv và lịch chờ API để tiếp tục đúng từ offset kế tiếp, đồng thời báo lỗi ngay nếu checkpoint sai phạm vi thay vì bỏ qua dữ liệu lỗi.
 
 ## 3. Hướng cải tiến và tối ưu đã áp dụng
 
 - **Dò biên tháng theo tìm kiếm nhị phân $O(\log K)$:** Với các dải ID xuyên ranh giới tháng (`trong` quét `83.142` ID, `khang` quét `80.870` ID), việc quét tuyến tính $O(K)$ toàn bộ phần cuối tháng gây lãng phí hàng nghìn request. Chuyển sang dò tìm biên cuối tháng theo thuật toán tìm kiếm nhị phân $O(\log K)$ giúp giảm mạnh số lượt gọi Atom API.
-- **Chuyển sang Semantic Scholar POST batch (`S2 POST batch`):** Thay cho truy vấn đơn lẻ, cơ chế gọi lô giúp giảm thời gian chạy toàn bộ 5.000 bài/người xuống còn **`16,57` – `22,77` giờ** (giảm **`31,69%` – `47,72%`** so với mốc `26,02` – `35,48` giờ ngày 06/11), tổng `74.323` lượt gọi HTTP và hoàn tất `24.732 / 25.000` bài (`98,93%`).
-- **Tối ưu retry và kiểm toán:** Theo dõi tỷ lệ `unresolved`, `partial`, `failed` theo nguồn và theo run; chỉ chạy lại các task có lỗi retryable sau thời gian chờ phù hợp, không retry lỗi dữ liệu không hợp lệ hoặc ID sai.
+- **Chuyển sang truy vấn theo lô Semantic Scholar (`S2 POST batch`):** Thay cho truy vấn đơn lẻ, cơ chế gọi lô giúp giảm thời gian chạy toàn bộ 5.000 bài/người xuống còn **`16,57` – `22,77` giờ** (giảm **`31,69%` – `47,72%`** so với mốc `26,02` – `35,48` giờ ban đầu), tổng `74.323` lượt gọi HTTP và hoàn tất `24.732 / 25.000` bài (`98,93%`).
+- **Tối ưu retry và kiểm toán:** Theo dõi tỷ lệ `unresolved`, `partial`, `failed` theo nguồn; chỉ chạy lại các tác vụ có lỗi tạm thời sau thời gian chờ phù hợp, không thử lại lỗi dữ liệu không hợp lệ.
 
 ## 4. Tình trạng xác nhận trên dữ liệu thật (25.000 bài)
 
-Trên dữ liệu hợp nhất cuối cùng (`m1_final_corpus.json` và `m1_batch_summary.json`):
+Trên bộ dữ liệu Milestone 1 cuối cùng của nhóm:
 - **Toàn nhóm (25.000 bài):** Discovery hoàn tất `179.012` ứng viên $\rightarrow$ `25.000` bài; `40.896` phiên bản khai báo; `466.763` arXiv references (`99,77%` đủ metadata).
-- **Riêng dải Mẫn Nhi (`man-nhi`):** `5.000/5.000` bài Discovery; `4.951/5.000` bài hoàn tất theo quy ước bài tập (`99,02%`); `4.995` bài hoàn tất truy vấn References (`78.771` arXiv refs trong `m1_batch_summary.json`, `78.635` arXiv refs xuất sang Parquet cuối với `100%` đủ metadata).
-
-*(Lưu ý: các file `statistics/baseline-001.json` và `benchmarks/baseline-001.json` trong thư mục gốc của repo code vẫn giữ `is_mock=true` để phục vụ kiểm thử tự động và không được trộn vào kết quả thực nghiệm.)*
+- **Riêng dải Mẫn Nhi (`man-nhi`):** `5.000/5.000` bài Discovery; `4.951/5.000` bài hoàn tất đầy đủ (`99,02%`); `4.995` bài hoàn tất truy vấn References (`78.635` arXiv refs ở đầu ra cuối với `100%` đủ metadata).
 

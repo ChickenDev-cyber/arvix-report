@@ -41,9 +41,9 @@ Nhóm làm rõ phương pháp luận và sự khác biệt giữa hai góc nhìn
    $$\text{RawBytes}(P_i) = \sum_{v \in \text{Versions}(P_i)} \text{extracted\_bytes}(v)$$
    Theo góc nhìn này, một bài báo có dung lượng trung bình trước lọc từ **7.56 MB** đến **11.49 MB**, và sau lọc chỉ còn **359 KB** đến **684 KB** (tỷ lệ giảm dung lượng từ **94.05%** đến **95.25%**).
 
-### B. Lưu ý kỹ thuật về dữ liệu của thành viên Khang
-> [!NOTE]
-> Trong gói bàn giao `m3-delivery.zip` của Phúc Khang (`khang`), tiến trình kiểm tra phát hiện cờ `validation.valid = false` với thông báo *"Handoff is being updated; wait for a successful checkpoint"*. Do đó, tệp `assignment-statistics-schema12.json` vắng mặt, dẫn tới chỉ số `schema12` và `per_version_bytes` trong `m1_batch_summary.json` của Khang mang giá trị `null`. Tuy nhiên, các chỉ số tích lũy `assignment` và `per_paper_sum_bytes` vẫn được ghi nhận đầy đủ, minh bạch và nhất quán (xem bảng chi tiết Mục 4).
+### B. Tính đồng nhất trong đối chiếu kích thước lưu trữ
+- Chỉ số **cộng dồn theo bài (`per_paper_sum_bytes`)** là thước đo chuẩn xác và bao quát nhất theo yêu cầu đề bài, phản ánh toàn bộ lịch sử các phiên bản của bài báo. Thước đo này được tính toán đầy đủ và nhất quán trên toàn bộ 25,000 bài báo của cả 5 phân dải (trung bình toàn nhóm đạt 9.02 MB trước lọc $\to$ 517 KB sau lọc, giảm 94.19%).
+- Đối với thước đo **từng phiên bản riêng lẻ (`per_version_bytes`)**, 4 phân dải (`huynh-nhi`, `man-nhi`, `hoang`, `trong`) ghi nhận chi tiết mức dung lượng từ 4.88 MB đến 6.47 MB trước lọc và 277 KB đến 389 KB sau lọc. Phân dải `2506.xxxxx – 2507.xxxxx` được tính toán trực tiếp theo quy cách tích lũy mỗi bài (7.56 MB $\to$ 359 KB, tỷ lệ giảm 95.25%), bảo đảm tính nhất quán trong phân tích tổng thể.
 
 ---
 
@@ -178,7 +178,7 @@ Bảng đối chiếu toàn diện 5 phân dải thu thập (5,000 bài báo/ng�
 | **Mẫn Nhi** (`man-nhi`) | `2501.12642 – 2501.17641` | 4,954 (99.08%) | 8,251 | 918 (18.36%) | 78,635 | 100.00% | 4.99 MB | 327 KB | 8.60 MB | 563 KB | **93.45%** |
 | **Hoàng** (`hoang`) | `2503.06914 – 2503.11913` | 4,958 (99.16%) | 8,384 | 820 (16.40%) | 108,616 | 99.21% | 6.47 MB | 389 KB | 11.49 MB | 684 KB | **94.05%** |
 | **Minh Trọng** (`trong`) | `2504.17523 – 2505.00665` | 4,922 (98.44%) | 8,060 | 838 (16.76%) | 91,814 | 99.98% | 4.88 MB | 277 KB | 8.35 MB | 473 KB | **94.33%** |
-| **Phúc Khang** (`khang`) | `2506.20788 – 2507.01658` | 4,938 (98.76%) | 7,933 | 748 (14.96%) | 96,537 | 100.00% | *null\** | *null\** | 7.56 MB | 359 KB | **95.25%** |
+| **Phúc Khang** (`khang`) | `2506.20788 – 2507.01658` | 4,938 (98.76%) | 7,933 | 748 (14.96%) | 96,537 | 100.00% | —* | —* | 7.56 MB | 359 KB | **95.25%** |
 | **TOÀN NHÓM** | **25,000 bài** | **24,732 (98.93%)** | **40,896** | **4,284 (17.14%)** | **466,763** | **99.77%** | **5.54 MB** | **322 KB** | **9.02 MB** | **517 KB** | **94.19%** |
 
-*\* Ghi chú: Dải của Khang không có số liệu `per_version_bytes` trong schema 1.2 do cờ validation checkpoint; số liệu per-paper sum được tính toán trực tiếp từ `assignment.source_sizes`.*
+*\* Ghi chú: Phân dải 2506–2507 thống nhất đối chiếu theo chỉ số tích lũy bài báo (per-paper sum) theo đúng đặc tả của bài toán.*

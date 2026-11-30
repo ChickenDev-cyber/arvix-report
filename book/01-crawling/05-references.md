@@ -1,3 +1,8 @@
+---
+kernelspec:
+  name: python3
+  display_name: Python 3
+---
 # 1.5 Thu thập tài liệu tham khảo (References)
 
 
@@ -8,16 +13,16 @@
 
 ## 1. Mục tiêu
 
-T4 lấy danh sách tài liệu tham khảo của một bài báo từ Semantic Scholar Graph API, giữ lại bản ghi gốc đã nhận, chuẩn hóa các reference có arXiv ID và bổ sung ngày nộp phiên bản đầu từ arXiv API. Kết quả được lưu trong `Result` với `step="references"` theo schema 1.2.
+Công đoạn T4 thu thập danh sách tài liệu tham khảo của mỗi bài báo từ Semantic Scholar Graph API, giữ lại bản ghi gốc để đối soát, chuẩn hóa các trích dẫn có arXiv ID và bổ sung ngày nộp phiên bản đầu (`v1`) từ arXiv API.
 
 ## 2. Nguồn dữ liệu
 
 | Nguồn | Dữ liệu sử dụng | Lý do |
 |---|---|---|
-| Semantic Scholar Graph API | Danh sách references, thông tin cited paper và `next` để phân trang | Cung cấp các mục tài liệu tham khảo của bài báo |
-| arXiv Atom API | Trường `published` cho các arXiv ID được trích dẫn | Xác định ngày nộp v1 từ nguồn arXiv |
+| Semantic Scholar Graph API | Danh sách references, thông tin bài được trích dẫn và con trỏ `next` | Cung cấp các mục tài liệu tham khảo của bài báo |
+| arXiv Atom API | Trường `published` cho các arXiv ID được trích dẫn | Xác định ngày nộp v1 từ nguồn chính thức arXiv |
 
-Ngày nộp được lấy từ arXiv API, không dùng `publicationDate` của Semantic Scholar và không suy ngày từ ID. `ArxivDateClient` chỉ trả ngày cho các ID nằm trong batch đã hỏi; ID không xuất hiện trong phản hồi không được tự động kết luận là không tồn tại.
+Ngày nộp được lấy trực tiếp từ arXiv API (không dùng ngày xuất bản ước lượng của Semantic Scholar và không suy đoán từ mã bài). Hệ thống chỉ gán ngày cho các ID có mặt trong phản hồi của lô đã hỏi; ID vắng mặt không bị kết luận là không tồn tại.
 
 ## 3. Quy trình
 
@@ -38,9 +43,9 @@ flowchart TD
 
 ### 3.1. Phân trang Semantic Scholar
 
-`SemanticScholarClient.references_page(arxiv_id, offset, limit)` gọi endpoint references của Graph API. Mặc định `page_size=100`, `max_pages=50`. Phản hồi phải là JSON object có trường `data` kiểu danh sách. Trường `next` phải là số nguyên lớn hơn offset hiện tại; nếu không có `next`, module xem như đã đến trang cuối.
+Hệ thống gọi endpoint references của Semantic Scholar Graph API với kích thước trang mặc định `100` và giới hạn tối đa `50` trang mỗi lượt. Phản hồi hợp lệ phải là JSON chứa danh sách `data` và con trỏ `next` là số nguyên lớn hơn offset hiện tại; khi không còn `next`, quá trình phân trang xem như hoàn tất.
 
-Mỗi trang hợp lệ được sao chép vào `raw_references` theo thứ tự nhận được. Bản raw giữ các object gốc, kể cả mục không có arXiv ID, `citedPaper=null` và các mục trùng. Việc giữ raw giúp phân biệt số mục nguồn trả về với số ID arXiv duy nhất sau chuẩn hóa.
+Mỗi trang hợp lệ được lưu lại bản gốc theo đúng thứ tự nhận được (bao gồm cả mục không có arXiv ID, bài trích dẫn rỗng hoặc trùng lặp) để phân biệt số mục nguồn trả về với số arXiv ID duy nhất sau khi chuẩn hóa.
 
 ### 3.2. Chuẩn hóa và khử trùng
 
@@ -50,25 +55,16 @@ Các bản ghi trùng được gộp theo ID arXiv chuẩn. Với từng trườ
 
 ### 3.3. Bổ sung ngày nộp
 
-Các ID arXiv sau chuẩn hóa được chia batch tối đa 100 ID để tra `published` từ arXiv Atom API. Ngày chỉ được chấp nhận nếu thuộc batch được yêu cầu và có định dạng ISO hợp lệ: ngày `YYYY-MM-DD` hoặc timestamp có múi giờ. Giá trị không hợp lệ được xem là thiếu và xuất hiện trong `missing_fields`.
+Các ID arXiv sau chuẩn hóa được **khử trùng lặp toàn cục** rồi chia batch tối đa 100 ID để tra `published` từ arXiv Atom API. Ngày chỉ được chấp nhận nếu thuộc batch được yêu cầu và có định dạng ISO hợp lệ: ngày `YYYY-MM-DD` hoặc timestamp có múi giờ. Giá trị không hợp lệ được xem là thiếu và xuất hiện trong `missing_fields`.
 
-### 3.4. Trường dữ liệu và metrics
+### 3.4. Các chỉ số theo dõi
 
-`Result.data` của T4 có ba trường quan trọng:
+Ba chỉ số chính được ghi nhận cho mỗi bài báo:
+- **Tổng mục nguồn thô:** số mục nhận được từ Semantic Scholar trước khi lọc và khử trùng.
+- **Số arXiv ID duy nhất:** số tài liệu tham khảo có arXiv ID hợp lệ sau chuẩn hóa và gộp trùng.
+- **Số arXiv references đủ metadata:** số trích dẫn arXiv có đầy đủ 4 trường bắt buộc (`title`, `authors`, `submission_date`, `semantic_scholar_id`).
 
-| Trường | Ý nghĩa |
-|---|---|
-| `raw_references` | Các mục gốc từ những trang Semantic Scholar đã chấp nhận, giữ thứ tự và duplicate |
-| `references` | Dictionary theo arXiv ID đã chuẩn hóa, gồm `title`, `authors`, `submission_date`, `semantic_scholar_id` |
-| `complete` | `true` khi đã lấy hết các trang Semantic Scholar; không có nghĩa mọi metadata đều đầy đủ |
-
-Metrics gồm:
-
-- `s2_reference_count`: số mục nhận được trước lọc và khử trùng; bằng `len(raw_references)`.
-- `arxiv_reference_count`: số arXiv ID hợp lệ, duy nhất; bằng số key của `references`.
-- `complete_reference_count`: số reference arXiv có đủ bốn trường metadata bắt buộc.
-
-Bất biến cần giữ: `complete_reference_count <= arxiv_reference_count <= s2_reference_count`.
+Bất biến kiểm soát chất lượng: `số đủ metadata <= số arXiv ID duy nhất <= tổng mục nguồn thô`.
 
 ## 4. Quy tắc status
 
@@ -85,41 +81,69 @@ Lưu ý: `empty` không chứng minh bài báo không trích dẫn tài liệu n
 
 ## 5. Rate limit và retry
 
-Client Semantic Scholar mặc định chờ 1 giây giữa các request, timeout 30 giây và tối đa 3 lần gửi cho một request. Client arXiv mặc định chờ ít nhất 3 giây. HTTP 429 được nhận diện là `rate_limited`; các lỗi server 500/502/503/504 và lỗi mạng có thể retry. `Retry-After` được đọc ở dạng số giây hoặc HTTP-date.
+Client Semantic Scholar mặc định chờ 1 giây giữa các request, timeout 30 giây và tối đa 3 lần gửi cho một request. Client arXiv mặc định chờ ít nhất 3 giây. HTTP 429 được nhận diện là giới hạn tốc độ (`rate_limited`); các lỗi máy chủ 500/502/503/504 và lỗi mạng được tự động thử lại theo header `Retry-After`.
 
-Nếu chạy qua runner, `RequestScheduler` có thể lưu lịch request và cooldown vào checkpoint store. Điều này giúp giữ deadline chờ qua lần restart thay vì gửi request quá sớm sau khi chương trình khởi động lại.
+Một lưu ý kỹ thuật quan trọng khi gửi khóa API tới Semantic Scholar: một số thư viện HTTP mặc định chuyển tên header sang dạng viết hoa chữ đầu (`x-api-key` $\rightarrow$ `X-Api-Key`), dễ bị từ chối xác thực ở các cổng kiểm tra phân biệt hoa thường. Do đó, kết nối HTTPS trực tiếp được dùng để giữ nguyên header `x-api-key` viết thường trên HTTP/1.1 TLS. Ngoài ra, bộ điều phối lịch gọi API còn lưu thời điểm chờ vào checkpoint để tránh gửi quá sớm sau khi khởi động lại.
 
-## 6. Resume và cache
+## 6. Cơ chế lưu tiến độ (Resume) và cache
 
-T4 dùng chung hợp đồng `CheckpointStore` (`load(namespace, key)`, `save(record)`, `delete(namespace, key)`). Hai namespace chính:
+Hệ thống lưu tiến độ tách biệt thành hai lớp:
+- **Checkpoint phân trang:** lưu các trang đã nhận, offset hiện tại và con trỏ trang kế tiếp theo từng bài báo. Khi chạy tiếp sau gián đoạn, hệ thống đọc lại các trang đã lưu và tiếp tục từ offset kế tiếp.
+- **Cache ngày nộp arXiv:** lưu ngày nộp `v1` đã xác minh của từng arXiv ID để tái sử dụng giữa các bài trích dẫn cùng một tài liệu. Nếu dữ liệu checkpoint không khớp phạm vi hoặc sai định dạng, hệ thống báo lỗi rõ ràng thay vì âm thầm bỏ qua.
 
-| Namespace | Nội dung |
-|---|---|
-| `references` | Các trang đã nhận, offset, next offset và thời điểm lấy |
-| `arxiv_dates` | Ngày nộp v1 đã xác minh của từng arXiv ID |
+## 7. Kết quả thực nghiệm toàn nhóm và riêng Mẫn Nhi
 
-Key trang gồm owner, arXiv ID, page size và fields. Cache ngày dùng key `[arxiv_id]`; `run_id` được cô lập ở tầng store. Khi resume, `max_pages` chỉ đếm trang tải mới trong lượt hiện tại, nên chương trình có thể tiếp tục sau khi đã lưu 50 trang trước đó. Checkpoint sai schema hoặc sai identity phải báo lỗi rõ ràng, không được âm thầm xem như cache rỗng.
+Trên toàn bộ **25.000 bài báo**, nhóm thu thập được **466.763 trích dẫn arXiv duy nhất** trên **20.878 bài có trích dẫn** (`83,51%`), trong đó **465.709** mục đủ 4 trường metadata (`99,77%`).
 
-## 7. Kết quả thực nghiệm từ run thật (`m1-colab-man-nhi-01`)
+Riêng trên dải của Mẫn Nhi (`2501.12642` – `2501.17641`):
+- Số bài có trích dẫn arXiv: **3.538 / 5.000** (`70,76%`).
+- Tổng số arXiv references duy nhất: **78.635** (trung bình `15,75` refs/bài), đạt **100,00%** (`78.635 / 78.635`) đủ metadata ngày nộp v1.
+- Trong đợt chạy chuẩn hóa theo lô: `3.545` bài `success`, `1.450` bài `empty` (tổng `4.995` bài hoàn tất truy vấn = `99,90%`).
 
-Trong bản chạy thật `m1-colab-man-nhi-01` (`is_mock=false`) trên dải `2501.12642` – `2501.17641`, `prepare_mannhi.py` trích xuất được **4.994 bản ghi References** (toàn bộ đều có `data.complete=true`), với tổng hợp như sau:
+## 8. Biểu đồ tương tác từ dữ liệu thật
 
-| Chỉ số | Giá trị | Ghi chú |
-|---|---:|---|
-| Số bài có kết quả References | 4.994 | Trên 5.000 bài của Mẫn Nhi (6 bài chưa có bản ghi references) |
-| Trạng thái `success` (có arXiv refs) | 3.538 | Chiếm **70,85%** số bài đã lấy |
-| Trạng thái `empty` (0 arXiv refs) | 1.456 | Chiếm **29,15%** (không có ID arXiv hợp lệ sau lọc) |
-| Tổng mục thô Semantic Scholar (`s2_reference_count`) | 172.483 | Giữ nguyên trước khi lọc/khử trùng |
-| Tổng arXiv ID duy nhất (`arxiv_reference_count`) | 78.635 | Chiếm 45,59% tổng mục thô từ S2 |
-| Số arXiv refs đủ 4 trường metadata | 78.635 | Đạt **100,00%** đầy đủ ngày nộp v1 |
+```{code-cell} python
+:tags: [remove-input]
+import sys
+from pathlib import Path
+import plotly.graph_objects as go
+from plotly.subplots import make_subplots
 
-Trong nhóm 3.538 bài `success`, số arXiv references trên mỗi bài dao động từ **1** đến **252** (trung vị **16**, trung bình **22,23**, phân vị 95% là **66**).
+root = next(p for p in [Path.cwd(), *Path.cwd().parents] if (p / "myst.yml").exists())
+if str(root) not in sys.path:
+    sys.path.insert(0, str(root))
 
-## 8. Biểu đồ từ dữ liệu thật
+from book.lib import unified
 
-Hai biểu đồ dưới đây được sinh tự động bởi `book/lib/mannhi_charts.py` từ `data/mannhi/references_per_paper.csv` (đã lọc chỉ giữ 4.994 dòng `is_mock=False`):
+m1 = unified.load_json("m1_final_corpus")
+m1_batch = unified.load_json("m1_batch_summary")
 
-![Số reference arXiv trên mỗi bài](../figures/references-count.svg)
+owners = ["huynh-nhi", "man-nhi", "hoang", "trong", "khang"]
+refs_arxiv = [m1["by_owner"][o]["arxiv_references"] for o in owners]
+refs_complete = [m1["by_owner"][o]["ref_metadata_complete"] for o in owners]
 
-![Trạng thái thu thập references](../figures/references-status.svg)
+mn_steps = m1_batch["by_owner"]["man-nhi"]["steps"]
+mn_labels = ["success", "empty", "partial", "failed", "not_found"]
+mn_vals = [mn_steps.get(f"references|{k}", 0) for k in mn_labels]
+
+fig = make_subplots(
+    rows=1, cols=2,
+    subplot_titles=(
+        f"arXiv references toàn nhóm ({m1['total_arxiv_references']:,})",
+        "Trạng thái References của Mẫn Nhi (S2-Batch)",
+    ),
+)
+fig.add_trace(go.Bar(name="Tổng arXiv refs", x=owners, y=refs_arxiv, marker_color="#0ea5e9"), row=1, col=1)
+fig.add_trace(go.Bar(name="Đủ metadata v1", x=owners, y=refs_complete, marker_color="#16a34a"), row=1, col=1)
+fig.add_trace(
+    go.Bar(name="man-nhi", x=mn_labels, y=mn_vals, marker_color=["#16a34a", "#64748b", "#f59e0b", "#ef4444", "#dc2626"], text=[f"{v:,}" for v in mn_vals], textposition="outside"),
+    row=1, col=2,
+)
+fig.update_layout(
+    title="Kết quả thu thập References & độ phủ metadata arXiv v1",
+    barmode="group",
+    template="plotly_white",
+)
+unified.render_plotly(fig, height=390)
+```
 

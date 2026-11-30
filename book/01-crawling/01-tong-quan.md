@@ -23,22 +23,13 @@ T5 không phải một nguồn dữ liệu thứ năm. Đây là lớp điều p
 
 ## 2. Kiến trúc tổng thể
 
-```{mermaid}
-flowchart TD
-    A["Cấu hình dải ID"] --> B["T1 Discovery<br/>arXiv Atom API"]
-    B --> C["Danh sách bài báo mục tiêu"]
-    C --> D["T5 Điều phối pipeline"]
-    D --> E["T2 Metadata<br/>OAI-PMH arXivRaw"]
-    D --> F["T3 Sources<br/>arXiv source endpoint"]
-    D --> G["T4 References<br/>Semantic Scholar"]
-    G --> H["arXiv API<br/>ngày nộp v1"]
-    E --> I["Kết quả chuẩn hóa"]
-    F --> I
-    G --> I
-    B --> I
-    I --> J["Kiểm định & lưu trạng thái"]
-    J --> K["Kho dữ liệu & báo cáo"]
-```
+:::{figure} ../figures/m1-architecture-flow.svg
+:name: fig-m1-architecture
+:alt: Sơ đồ kiến trúc tổng thể các công đoạn thu thập dữ liệu Milestone 1
+:width: 100%
+
+Kiến trúc tổng thể và luồng điều phối các công đoạn T1–T5 trong Milestone 1.
+:::
 
 Sơ đồ trên thể hiện quan hệ chức năng giữa các công đoạn: Discovery luôn chạy trước để xác định danh sách bài báo, sau đó tầng điều phối thực thi thu thập Metadata (T2), Sources (T3) và References (T4), kiểm định tính hợp lệ rồi mới ghi nhận vào kho dữ liệu đầu ra.
 

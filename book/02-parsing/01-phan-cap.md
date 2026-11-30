@@ -59,27 +59,13 @@ Từ tệp gốc được chọn, bộ mở rộng duyệt và chèn nội dung 
 
 Sau khi hợp nhất được luồng văn bản TeX, bộ phân tích dựng cây phân cấp theo quy trình sau:
 
-```{mermaid}
-flowchart TD
-    A["Nguồn TeX đã hợp nhất"] --> B{"Nguồn rỗng?"}
-    B -->|Có| C["Trả về cây rỗng (phiên bản rỗng)"]
-    B -->|Không| D["Lọc chú thích % và môi trường comment"]
-    D --> E["Trích tiêu đề & phần thân document"]
-    E --> F["Khởi tạo ngăn xếp (gốc: document, mức 0)"]
-    F --> G["Quét luồng theo dấu phân cách cấu trúc"]
-    G --> H{"Loại token?"}
-    H -->|"section / subsection / ..."| I["Đóng các mục mức >= mới, mở mục mới"]
-    H -->|"itemize / enumerate / item"| J["Quản lý vùng chứa danh sách & item"]
-    H -->|"thebibliography / References"| K["Bật cờ loại trừ tài liệu tham khảo"]
-    H -->|"block_math / figure / table"| L["Chuẩn hóa & thêm nút lá (formula / figure)"]
-    H -->|"Văn xuôi (prose)"| M["Tách câu & thêm nút lá (sentence)"]
-    I --> N["Kiểm tra 6 bất biến toàn vẹn cây"]
-    J --> N
-    K --> N
-    L --> N
-    M --> N
-    N --> O["Cây phân cấp phiên bản"]
-```
+:::{figure} ../figures/m2-hierarchy-flow.svg
+:name: fig-m2-hierarchy-flow
+:alt: Sơ đồ quy trình dựng cây phân cấp tài liệu TeX trong Milestone 2
+:width: 100%
+
+Quy trình tiền xử lý, quét luồng token cấu trúc theo ngăn xếp và kiểm tra 6 bất biến toàn vẹn cây phân cấp.
+:::
 
 ### 3.1. Tiền xử lý và lọc chú thích
 

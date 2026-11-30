@@ -36,23 +36,13 @@ Các mốc được tính gộp cả hai đầu (`inclusive`). Bộ sinh ID tạ
 
 ## 3. Quy trình xử lý
 
-```{mermaid}
-flowchart TD
-    A["Đọc RangeConfig"] --> B["Sinh candidate IDs"]
-    B --> C["Chia batch tối đa 100 ID"]
-    C --> D["Gửi arXiv Atom API"]
-    D --> E{"Feed hợp lệ và đầy đủ?"}
-    E -->|Có| F["Phân loại found / excluded"]
-    E -->|Không hoặc payload lỗi| G["Xác minh từng ID còn mơ hồ"]
-    G --> H{"Có entry hợp lệ?"}
-    H -->|Có| I["Found"]
-    H -->|Feed đầy đủ, không có entry| J["Excluded"]
-    H -->|Request / payload chưa xác minh| K["Unresolved"]
-    F --> L["Tổng hợp Result"]
-    I --> L
-    J --> L
-    K --> L
-```
+:::{figure} ../figures/m1-discovery-flow.svg
+:name: fig-m1-discovery-flow
+:alt: Sơ đồ quy trình dò tìm và xác minh bài báo T1 Discovery
+:width: 100%
+
+Quy trình sinh ID ứng viên, kiểm tra lô qua Atom API và phân loại trạng thái `found` / `excluded` / `unresolved`.
+:::
 
 ### 3.1. Sinh ID và chia batch
 

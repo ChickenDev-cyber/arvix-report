@@ -26,20 +26,13 @@ Ngày nộp được lấy trực tiếp từ arXiv API (không dùng ngày xu�
 
 ## 3. Quy trình
 
-```{mermaid}
-flowchart TD
-    A["PaperTask: owner + arxiv_id"] --> B["Semantic Scholar: page offset=0"]
-    B --> C["Lưu raw page"]
-    C --> D{"Có next offset?"}
-    D -->|Có| E["Request trang tiếp theo"]
-    E --> C
-    D -->|Không| F["Gộp và chuẩn hóa references"]
-    F --> G["Giữ ID arXiv hợp lệ"]
-    G --> H["Batch tra ngày published từ arXiv API"]
-    H --> I["Bổ sung submission_date"]
-    I --> J["Tính missing_fields và metrics"]
-    J --> K["Result: success / partial / empty"]
-```
+:::{figure} ../figures/m1-references-flow.svg
+:name: fig-m1-references-flow
+:alt: Sơ đồ quy trình phân trang Semantic Scholar và bổ sung ngày nộp T4 References
+:width: 100%
+
+Quy trình hai giai đoạn của bước T4 References: phân trang Semantic Scholar và chuẩn hóa mã arXiv kèm tra cứu ngày nộp `v1`.
+:::
 
 ### 3.1. Phân trang Semantic Scholar
 

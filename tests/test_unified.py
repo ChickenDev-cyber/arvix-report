@@ -52,7 +52,9 @@ def test_resolve_rejects_traversal_and_missing_file() -> None:
 def test_render_plotly_outputs_static_cdn_html() -> None:
     fig = go.Figure(data=[go.Bar(x=["a", "b"], y=[1, 2])])
     rendered = unified.render_plotly(fig, height=320)
-    html = rendered.data
-    assert "plotly-graph-div" in html
-    assert "cdn.plot.ly" in html
+    html_out = rendered.data
+    assert "<iframe" in html_out
+    assert "srcdoc=" in html_out
+    assert "plotly-graph-div" in html_out
+    assert "cdn.plot.ly" in html_out
     assert fig.layout.height is None

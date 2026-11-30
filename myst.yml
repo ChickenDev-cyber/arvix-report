@@ -72,3 +72,4 @@ site:
   template: book-theme
   options:
     baseurl: "/arvix-report"
+    hide_authors: true

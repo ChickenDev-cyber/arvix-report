@@ -2,13 +2,24 @@
 
 from __future__ import annotations
 
+from dataclasses import dataclass
+import html
 import json
 from pathlib import Path
 from typing import Any
 
-from IPython.display import HTML
 import pandas as pd
 import plotly.graph_objects as go
+
+
+@dataclass(frozen=True)
+class PlotlyHtmlOutput:
+    """Jupyter rich-display wrapper emitting isolated iframe HTML without IPython warnings."""
+
+    data: str
+
+    def _repr_html_(self) -> str:
+        return self.data
 
 
 def _resolve_within(base: Path, name: str, suffix: str) -> Path:
@@ -48,15 +59,25 @@ def load_sample_csv(name: str) -> pd.DataFrame:
     return pd.read_csv(path)
 
 
-def render_plotly(fig: go.Figure, *, height: int | None = None) -> HTML:
-    """Render a Plotly figure as static CDN HTML compatible with ``BASE_URL=/arvix-report``."""
-    target_fig = fig
-    if height is not None:
-        target_fig = go.Figure(fig)
-        target_fig.update_layout(height=height)
-    html = target_fig.to_html(
+def render_plotly(fig: go.Figure, *, height: int | None = None) -> PlotlyHtmlOutput:
+    """Render a Plotly figure inside an isolated iframe for MyST HTML compatibility."""
+    target_fig = go.Figure(fig)
+    chart_height = int(height if height is not None else (target_fig.layout.height or 420))
+    target_fig.update_layout(height=chart_height, autosize=True)
+    doc = target_fig.to_html(
         include_plotlyjs="cdn",
-        full_html=False,
-        config={"responsive": True, "displaylogo": False},
+        full_html=True,
+        config={"responsive": True, "displaylogo": False, "displayModeBar": False},
     )
-    return HTML(html)
+    doc = doc.replace(
+        "<head>",
+        "<head><style>html,body{margin:0;padding:0;overflow:hidden;background:transparent;}</style>",
+        1,
+    )
+    escaped = html.escape(doc, quote=True)
+    iframe = (
+        f'<iframe srcdoc="{escaped}" '
+        f'style="width:100%;height:{chart_height}px;border:0;display:block;overflow:hidden;" '
+        f'scrolling="no" loading="lazy"></iframe>'
+    )
+    return PlotlyHtmlOutput(iframe)

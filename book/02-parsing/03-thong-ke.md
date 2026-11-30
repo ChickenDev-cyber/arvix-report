@@ -9,7 +9,7 @@ kernelspec:
 > **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
 > **Reviewer:** Minh Trọng (`@ChickenDev-cyber`), Mẫn Nhi (`@NhiNgo49`)
 
-Tiểu mục này trình bày các chỉ số thống kê định lượng của quá trình phân tích cú pháp mã nguồn TeX, dựng cây phân cấp văn bản và hợp nhất thư mục tài liệu tham khảo BibTeX (Milestone 2). Toàn bộ số liệu được trích xuất trực tiếp từ kết quả chạy thực tế trên **25,000 bài báo** được lưu trữ chuẩn hóa tại `data/unified/m2_unified_summary.json`.
+Tiểu mục này trình bày các chỉ số thống kê định lượng của quá trình phân tích cú pháp mã nguồn TeX, dựng cây phân cấp văn bản và hợp nhất thư mục tài liệu tham khảo BibTeX (Milestone 2). Toàn bộ số liệu được trích xuất trực tiếp từ kết quả chạy thực tế trên **25,000 bài báo** của 5 thành viên.
 
 ---
 
@@ -31,8 +31,8 @@ Dưới đây là các chỉ số định lượng then chốt của pipeline Mi
 | | * Sau khi khử trùng lặp toàn văn | **11,098,189 elements** | **68.41%** | Chỉ lưu một bản ghi duy nhất cho các phần tử trùng khớp nội dung làm sạch |
 | | * **Mức giảm trùng lặp nội dung (Dedup Saved)** | **-5,125,033 elements** | **Tiết kiệm 31.59%** | Giảm thiểu 31.59% số dòng lưu trữ văn bản dư thừa giữa các phiên bản |
 | **5** | **Số cạnh quan hệ phân cấp (`hierarchy`)** | **16,185,255 edges** | 426.3 edges/ver | Quan hệ cha - con biểu diễn cấu trúc cây bài báo qua các phiên bản |
-| **6** | **Số mục tài liệu tham khảo (`bibtex`)** | **975,674 entries** | 47.8 entries/bài | Hợp nhất từ file `.bib` và khối `\bibitem` trên 20,409 bài có BibTeX |
-| **7** | **Dung lượng lưu trữ Parquet 3 bảng M2** | **1,117.27 MiB** (1.091 GiB) | ~223.5 MiB/owner | 3 bảng Parquet M2 (`elements`, `hierarchy`, `bibtex`) nén Snappy |
+| **6** | **Số mục tài liệu tham khảo (`bibtex`)** | **975,674 entries** | 50.8 entries/bài | Hợp nhất từ file `.bib` và khối `\bibitem` trên 19,204 bài có BibTeX |
+| **7** | **Dung lượng lưu trữ Parquet 3 bảng M2** | **1,117.27 MiB** (1.091 GiB) | ~223.5 MiB/owner | 3 bảng Parquet M2 (`elements`: 902.35 MiB, `hierarchy`: 88.50 MiB, `bibtex`: 126.41 MiB) nén Snappy |
 
 ---
 

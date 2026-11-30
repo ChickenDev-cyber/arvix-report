@@ -11,7 +11,7 @@ kernelspec:
 
 Tiểu mục này trình bày phương pháp luận đánh giá mô hình ghép nối trích dẫn (Milestone 3) thông qua chỉ số **Mean Reciprocal Rank tại ngưỡng cắt 5 (MRR@5)**, đối chiếu hiệu năng giữa mô hình cơ sở (Baseline) và mô hình hồi quy Logistic chọn lọc (`LogisticRegression C=0.1`), phân tích chi phí tiêu thụ tài nguyên CPU/RAM, và công bố kết quả kiểm định toàn vẹn dữ liệu tự động (`validate_dataset`).
 
-Toàn bộ kết quả thực nghiệm và số liệu kiểm định được nạp tự động từ tệp chuẩn hóa `data/unified/m3_unified_summary.json`.
+Toàn bộ kết quả thực nghiệm và số liệu kiểm định được tổng hợp chuẩn hóa từ pipeline ghép nối trích dẫn.
 
 ---
 
@@ -40,14 +40,14 @@ Bảng dự đoán `predictions` chứa tổng cộng **101,441 dòng** phân b�
    - Đây là tập hợp duy nhất có nhãn ground truth (`groundtruth_arxiv_id != NULL`), đóng vai trò là tập $Q$ chính thức để tính toán MRR@5.
 2. **Truy vấn không có đích khớp trong dải (`no_match`):**
    - Các mục BibTeX trích dẫn tài liệu ngoài kho ngữ liệu arXiv (sách giáo trình, bài báo hội thảo không đưa lên arXiv, hoặc bài thuộc dải năm/tháng khác). Trạng thái này được loại trừ khỏi mẫu đánh giá xếp hạng.
-3. **Bản ghi chưa duyệt (`unreviewed`):**
-   - Các cặp ứng viên thứ cấp không được gán nhãn dương, đóng vai trò mẫu âm hoặc dự phòng trong bảng xuất bản.
+3. **Truy vấn chưa duyệt nhãn (`unreviewed` - 242 truy vấn):**
+   - Gồm 242 truy vấn trong tập kiểm toán thủ công chưa được kết luận nhãn cuối cùng (chưa có ground truth xác nhận), do đó được tách biệt khỏi mẫu đánh giá xếp hạng.
 
 ---
 
 ## 2. Bảng Đối chiếu Hiệu năng: Baseline vs Logistic Regression (C=0.1)
 
-Mô hình cơ sở (**Baseline**) xếp hạng ứng viên thuần túy dựa trên độ tương đồng Cosine của vector TF-IDF tiêu đề kết hợp so khớp chuỗi tác giả thô. 
+Mô hình cơ sở (**Baseline**) xếp hạng ứng viên dựa trên độ tương đồng chuỗi `token_set_ratio` (thư viện RapidFuzz) trên tiêu đề bài báo đã qua chuẩn hóa văn bản.
 
 Mô hình được chọn (**`LogisticRegression` với $C=0.1$**) sử dụng 24 đặc trưng đa chiều (kết hợp tương đồng chuỗi RapidFuzz, khoảng cách năm xuất bản, độ tin cậy định danh arXiv, và điểm số cạnh tranh nội nhóm).
 
@@ -118,7 +118,7 @@ model_mrr = [
 
 fig_mrr = go.Figure(data=[
     go.Bar(
-        name="Baseline (Cosine / Lexical)",
+        name="Baseline (token_set_ratio)",
         x=categories,
         y=[v * 100 for v in base_mrr],
         text=[f"{v:.4f}" for v in base_mrr],
@@ -143,7 +143,8 @@ fig_mrr.update_layout(
     yaxis=dict(range=[96, 101]),
     template="plotly_white",
     height=420,
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    margin=dict(t=95),
+    legend=dict(orientation="h", yanchor="bottom", y=1.05, xanchor="right", x=1)
 )
 
 unified.render_plotly(fig_mrr, height=420)
@@ -157,7 +158,7 @@ Tuân thủ nguyên tắc **Zero External Knowledge** và thực thi thuần tú
 
 1. **Thời gian thực thi pipeline M3 toàn diện (`run_config`):**
    - Tổng thời gian thực thi: **772.85 giây** (~**12.88 phút**).
-   - Quy trình bao gồm: kiểm kê và băm SHA-256 cho **159 tệp đầu vào**, tiền xử lý cặp ứng viên, gán nhãn tự động, trích xuất 24 đặc trưng, cross-validation 5-fold, thẩm định trên tập Valid/Test, và xuất bảng `predictions`.
+   - Quy trình bao gồm: kiểm kê và băm SHA-256 cho các tệp dữ liệu đầu vào, tiền xử lý cặp ứng viên, gán nhãn tự động, trích xuất 24 đặc trưng, cross-validation 5-fold, thẩm định trên tập Valid/Test, và xuất bảng `predictions`.
 2. **Chi tiết thời gian huấn luyện mô hình (`training_report.timings_seconds`):**
    - **Tổng thời gian mô hình hóa:** **476.26 giây** (~**7.94 phút**).
    - *Kiểm định chéo 5 nếp (5-fold Group CV):* 407.85 s (chiếm 85.6% thời gian).

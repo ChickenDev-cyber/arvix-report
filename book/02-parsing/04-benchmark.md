@@ -12,8 +12,8 @@ kernelspec:
 Tiểu mục này trình bày kết quả đo lường hiệu năng thực tế của pipeline phân tích cú pháp (Milestone 2) trên môi trường chuẩn **Google Colab (chỉ sử dụng CPU)** theo quy định của đề tài.
 
 Nội dung bao gồm:
-1. **Kết quả vận hành sản xuất thực tế** trên 25,000 bài báo của 5 thành viên sử dụng bộ tách câu dựa trên luật (`backend: "rule"`), ghi nhận trực tiếp từ `m2_unified_summary.json`.
-2. **Nghiên cứu đối chiếu 4 bộ tách câu** (`rule`, `punkt`, `spacy`, `sat`) trên tập chẩn đoán và dải 100 bài từ `m2_tokenizer_benchmark.json`, luận giải căn cứ khoa học đằng sau quyết định lựa chọn kiến trúc sản xuất.
+1. **Kết quả vận hành sản xuất thực tế** trên 25,000 bài báo của 5 thành viên sử dụng bộ tách câu dựa trên luật (`backend: "rule"`).
+2. **Nghiên cứu đối chiếu 4 bộ tách câu** (`rule`, `punkt`, `spacy`, `sat`) trên tập chẩn đoán và dải 100 bài, luận giải căn cứ khoa học đằng sau quyết định lựa chọn kiến trúc sản xuất.
 
 ---
 
@@ -34,7 +34,7 @@ Toàn bộ các phép đo benchmark của Milestone 2 được thực thi trực
 
 ## 2. Kết quả Đo lường Thực tế Toàn Nhóm trên 25,000 Bài báo (`backend: "rule"`)
 
-Trong quá trình triển khai sản xuất, toàn bộ 5 thành viên đã chạy đồng nhất bộ tách câu **`rule`** trên 5 phân dải 5,000 bài độc lập. Kết quả đo lường thực tế từ `m2_unified_summary.json["benchmark_summary"]` được tổng hợp dưới đây:
+Trong quá trình triển khai sản xuất, toàn bộ 5 thành viên đã chạy đồng nhất bộ tách câu **`rule`** trên 5 phân dải 5,000 bài độc lập. Kết quả đo lường thực tế được tổng hợp dưới đây:
 
 | STT | Chỉ số Đo lường theo Đề bài | Kết quả Thực nghiệm trên Colab CPU | Đánh giá Kỹ thuật |
 |:---:|:---|:---:|:---|
@@ -46,7 +46,7 @@ Trong quá trình triển khai sản xuất, toàn bộ 5 thành viên đã ch�
 | **4** | **Bộ nhớ RAM đỉnh điểm (`peak_rss_mib`)** | **674.16 – 701.77 MiB** | Chiếm chưa đầy **5.5%** tổng RAM của Colab (12.67 GB), tuyệt đối không OOM |
 | **5** | **Bộ nhớ RAM trung bình (`mean_rss_mib`)** | **130.04 – 200.72 MiB** | Mức tiêu thụ ổn định, chứng minh cơ chế streaming giải phóng bộ nhớ hoàn hảo |
 | **III**| **DUNG LƯỢNG LƯU TRỮ PARQUET M2** | | |
-| **6** | **Tổng kích thước 3 bảng Parquet M2** | **1,117.27 MiB** (1.091 GiB) | Nén Snappy (`elements`: 782.18 MiB, `hierarchy`: 196.44 MiB, `bibtex`: 138.65 MiB) |
+| **6** | **Tổng kích thước 3 bảng Parquet M2** | **1,117.27 MiB** (1.091 GiB) | Nén Snappy (`elements`: 902.35 MiB, `hierarchy`: 88.50 MiB, `bibtex`: 126.41 MiB) |
 | **7** | **Dung lượng trung bình mỗi phân dải** | **217.22 – 227.95 MiB / owner** | Phân bổ đồng đều và tối ưu giữa 5 thành viên |
 
 ### Bảng chi tiết hiệu năng theo 5 thành viên:
@@ -158,7 +158,8 @@ fig_diag.update_layout(
     yaxis=dict(range=[0, 115]),
     template="plotly_white",
     height=400,
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    margin=dict(t=95),
+    legend=dict(orientation="h", yanchor="bottom", y=1.05, xanchor="right", x=1)
 )
 
 unified.render_plotly(fig_diag, height=400)

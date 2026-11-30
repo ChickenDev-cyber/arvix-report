@@ -9,7 +9,7 @@ kernelspec:
 > **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
 > **Reviewer:** Huỳnh Nhi (`TrinhNhi3011`)
 
-Tiểu mục này trình bày các chỉ số thống kê định lượng toàn diện của pipeline thu thập dữ liệu (Milestone 1). Toàn bộ dữ liệu được tổng hợp chuẩn hóa từ **100% kho ngữ liệu thực tế 25,000 bài báo** của 5 thành viên (được lưu trữ tại `data/unified/m1_final_corpus.json` và `data/unified/m1_batch_summary.json`), phản ánh độ bao phủ, cơ cấu phiên bản, mạng lưới trích dẫn và hiệu quả lọc mã nguồn TeX.
+Tiểu mục này trình bày các chỉ số thống kê định lượng toàn diện của pipeline thu thập dữ liệu (Milestone 1). Toàn bộ dữ liệu được tổng hợp chuẩn hóa từ **100% kho ngữ liệu thực tế 25,000 bài báo** của 5 thành viên, phản ánh độ bao phủ, cơ cấu phiên bản, mạng lưới trích dẫn và hiệu quả lọc mã nguồn TeX.
 
 ---
 
@@ -160,7 +160,8 @@ fig_filter.update_layout(
     yaxis_title="Dung lượng trung bình (MB)",
     template="plotly_white",
     height=420,
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1)
+    margin=dict(t=95),
+    legend=dict(orientation="h", yanchor="bottom", y=1.05, xanchor="right", x=1)
 )
 
 unified.render_plotly(fig_filter, height=420)
@@ -170,15 +171,15 @@ unified.render_plotly(fig_filter, height=420)
 
 ## 4. Bảng thống kê chi tiết theo 5 phân dải thành viên
 
-Bảng đối chiếu toàn diện 5 phân dải thu thập (5,000 bài báo/người) tổng hợp từ `m1_final_corpus.json` và `m1_batch_summary.json`:
+Bảng đối chiếu toàn diện 5 phân dải thu thập (5,000 bài báo/người) được tổng hợp chi tiết dưới đây:
 
 | Thành viên | Dải arXiv ID | Số bài hoàn thành | Phiên bản khai báo | Có Venue | arXiv Refs | Tỷ lệ Ref Complete | TB trước lọc (Per-version) | TB sau lọc (Per-version) | TB trước lọc (Per-paper) | TB sau lọc (Per-paper) | Tỷ lệ giảm |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
-| **Huỳnh Nhi** (`huynh-nhi`) | `2409.03594 – 2409.08593` | 4,960 (99.20%) | 8,268 | 960 (19.20%) | 91,161 | 99.86% | 5.29 MB | 296 KB | 9.08 MB | 508 KB | **94.41%** |
-| **Mẫn Nhi** (`man-nhi`) | `2501.12642 – 2501.17641` | 4,954 (99.08%) | 8,251 | 918 (18.36%) | 78,635 | 100.00% | 4.99 MB | 327 KB | 8.60 MB | 563 KB | **93.45%** |
-| **Hoàng** (`hoang`) | `2503.06914 – 2503.11913` | 4,958 (99.16%) | 8,384 | 820 (16.40%) | 108,616 | 99.21% | 6.47 MB | 389 KB | 11.49 MB | 684 KB | **94.05%** |
-| **Minh Trọng** (`trong`) | `2504.17523 – 2505.00665` | 4,922 (98.44%) | 8,060 | 838 (16.76%) | 91,814 | 99.98% | 4.88 MB | 277 KB | 8.35 MB | 473 KB | **94.33%** |
+| **Huỳnh Nhi** (`huynh-nhi`) | `2409.03594 – 2409.08593` | 4,964 (99.28%) | 8,268 | 960 (19.20%) | 91,161 | 99.86% | 5.29 MB | 296 KB | 9.34 MB | 525 KB | **94.38%** |
+| **Mẫn Nhi** (`man-nhi`) | `2501.12642 – 2501.17641` | 4,951 (99.02%) | 8,251 | 918 (18.36%) | 78,635 | 100.00% | 4.99 MB | 327 KB | 8.82 MB | 579 KB | **93.43%** |
+| **Hoàng** (`hoang`) | `2503.06914 – 2503.11913` | 4,938 (98.76%) | 8,384 | 820 (16.40%) | 108,616 | 99.21% | 6.47 MB | 389 KB | 11.49 MB | 684 KB | **94.05%** |
+| **Minh Trọng** (`trong`) | `2504.17523 – 2505.00665` | 4,941 (98.82%) | 8,060 | 838 (16.76%) | 91,814 | 99.98% | 4.88 MB | 277 KB | 8.71 MB | 515 KB | **94.09%** |
 | **Phúc Khang** (`khang`) | `2506.20788 – 2507.01658` | 4,938 (98.76%) | 7,933 | 748 (14.96%) | 96,537 | 100.00% | —* | —* | 7.56 MB | 359 KB | **95.25%** |
-| **TOÀN NHÓM** | **25,000 bài** | **24,732 (98.93%)** | **40,896** | **4,284 (17.14%)** | **466,763** | **99.77%** | **5.54 MB** | **322 KB** | **9.02 MB** | **517 KB** | **94.19%** |
+| **TOÀN NHÓM** | **25,000 bài** | **24,732 (98.93%)** | **40,896** | **4,284 (17.14%)** | **466,763** | **99.77%** | **5.54 MB** | **322 KB** | **9.28 MB** | **532 KB** | **94.27%** |
 
 *\* Ghi chú: Phân dải 2506–2507 thống nhất đối chiếu theo chỉ số tích lũy bài báo (per-paper sum) theo đúng đặc tả của bài toán.*

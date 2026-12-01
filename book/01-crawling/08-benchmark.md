@@ -11,7 +11,7 @@ kernelspec:
 
 Mục này trình bày kết quả đo lường thời gian thực thi (wall time) và mức tiêu thụ tài nguyên phần cứng (CPU, RAM, dung lượng đĩa) của pipeline thu thập dữ liệu (Milestone 1) trên **Google Colab CPU runtime**.
 
-Trọng tâm là phép đối chiếu giữa **mốc cơ sở 06/11** và **đợt chạy tối ưu S2-Batch**, qua đó định lượng mức rút ngắn thời gian khi chuyển sang cơ chế truy vấn theo lô.
+Nội dung chính đối chiếu thời gian chạy và mức dùng tài nguyên giữa **mốc 06/11** và **đợt chạy theo lô S2-Batch**.
 
 ---
 

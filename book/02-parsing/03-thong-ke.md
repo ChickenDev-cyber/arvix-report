@@ -15,9 +15,9 @@ Mục này trình bày các chỉ số thống kê của công đoạn phân tí
 
 ## 1. Bảng thống kê tổng hợp toàn nhóm Milestone 2
 
-Dưới đây là các chỉ số định lượng chính của pipeline Milestone 2:
+Dưới đây là các số liệu thống kê chính của pipeline Milestone 2:
 
-| STT | Chỉ số Thống kê theo Đề bài | Giá trị Định lượng Toàn Nhóm | Tỷ lệ / Đánh giá | Phương pháp & Ý nghĩa Kỹ thuật |
+| STT | Chỉ số thống kê | Giá trị toàn nhóm | Tỷ lệ / Trung bình | Ghi chú |
 |:---:|:---|:---:|:---:|:---|
 | **1** | **Tổng số bài báo phân tích (Total Publications)** | **25,000 bài** | **100.0%** | 5,000 bài/thành viên |
 | | * Bài báo phân tích thành công (Có TeX) | **22,961 bài** | **91.84%** | Có ít nhất một phiên bản phân tích thành công và dựng cây phân cấp |
@@ -190,6 +190,6 @@ unified.render_plotly(fig_pie, height=420)
 
 1. **Khử trùng lặp nội dung văn bản (`elements`):**
    - Thuật toán so khớp chính xác sau làm sạch (lọc bỏ các lệnh định dạng TeX và chuẩn hóa công thức toán học) giúp loại bỏ **5,125,033 phần tử trùng lặp**, tiết kiệm **31.59% số lượng phần tử** (từ 16.22 triệu phần tử thô xuống còn 11.10 triệu phần tử độc bản).
-   - Trong bảng `hierarchy`, các phiên bản cập nhật sau ($v_2, v_3, \dots$) chỉ cần trỏ `element_id` về phần tử đã tồn tại, giúp giảm đáng kể dữ liệu dư thừa.
+   - Trong bảng `hierarchy`, các phiên bản sau ($v_2, v_3, \dots$) chỉ cần trỏ `element_id` về phần tử đã có sẵn, tránh lặp lại nội dung văn bản.
 2. **Hợp nhất trường thông tin BibTeX:**
    - Thay vì ghi đè làm mất thông tin cũ, pipeline hợp nhất các trường (`title`, `authors`, `year`, `doi`, `journal`, `url`) giữa các phiên bản bài báo, giữ đầy đủ thông tin phục vụ huấn luyện mô hình ghép nối trích dẫn ở Milestone 3.

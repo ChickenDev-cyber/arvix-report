@@ -29,7 +29,7 @@ Chỉ số **Mean Reciprocal Rank (`MRR@5`)** trên tập truy vấn $Q$ là tru
 
 $$\text{MRR@5} = \frac{1}{|Q|} \sum_{q \in Q} \text{RR}(q)$$
 
-Song song đó, nhóm theo dõi tỷ lệ bài báo đúng nằm trong top-$k$ (**`Hits@k`**):
+Ngoài ra, nhóm theo dõi thêm tỷ lệ bài báo đúng nằm trong top-$k$ (**`Hits@k`**):
 
 $$\text{Hits@}k = \frac{1}{|Q|} \sum_{q \in Q} \mathbb{I}(\text{rank}(q) \le k), \quad k \in \{1, 3, 5\}$$
 

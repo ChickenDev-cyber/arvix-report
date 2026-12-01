@@ -15,11 +15,11 @@ Tiểu mục này trình bày các chỉ số thống kê định lượng của
 
 ## 1. Bảng chỉ số thống kê tổng hợp toàn nhóm Milestone 2
 
-Dưới đây là các chỉ số định lượng then chốt của pipeline Milestone 2, tuân thủ tuyệt đối quy định của đề bài:
+Dưới đây là các chỉ số định lượng then chốt của pipeline Milestone 2, tuân thủ quy định của đề bài:
 
 | STT | Chỉ số Thống kê theo Đề bài | Giá trị Định lượng Toàn Nhóm | Tỷ lệ / Đánh giá | Phương pháp & Ý nghĩa Kỹ thuật |
 |:---:|:---|:---:|:---:|:---|
-| **1** | **Tổng số bài báo phân tích (Total Publications)** | **25,000 bài** | **100.0%** | Phân bổ đồng đều 5,000 bài cho 5 thành viên (từ tháng 09/2024 đến 07/2025) |
+| **1** | **Tổng số bài báo phân tích (Total Publications)** | **25,000 bài** | **100.0%** | 5,000 bài/thành viên |
 | | * Bài báo phân tích thành công (Có TeX) | **22,961 bài** | **91.84%** | Có ít nhất một phiên bản phân tích thành công và dựng cây phân cấp |
 | | * Bài báo rỗng (PDF-only / Unsupported) | **2,039 bài** | **8.16%** | Tác giả chỉ nộp PDF hoặc định dạng không hỗ trợ trích xuất nguồn từ M1 |
 | **2** | **Tổng số phiên bản khai báo (Declared Versions)** | **40,896 phiên bản** | 1.636 ver/bài | Tính từ $v_1$ và toàn bộ mảng `revised_dates` trong siêu dữ liệu arXiv |
@@ -132,7 +132,7 @@ unified.render_plotly(fig_bib, height=400)
 
 ### C. Cơ cấu nguồn trích dẫn tài liệu tham khảo (`bib_source_counts_total`)
 
-Quá trình trích xuất BibTeX của nhóm xử lý song song cả hai nguồn: tệp `.bib` độc lập và các khối lệnh `\bibitem` nội suy trong tệp `.tex`:
+Quá trình trích xuất BibTeX của nhóm xử lý song song cả hai nguồn: tệp `.bib` độc lập và các khối lệnh `\bibitem` nội suy trong tệp `.tex`. Trong tổng số `19,260` bài có nguồn tham khảo (`.bib`, `\bibitem`, hoặc cả hai), có `56` bài dù có tệp/khối nguồn nhưng rỗng hoặc không trích xuất được mục nào, nên thực tế bảng `bibtex` ghi nhận **19,204 bài**.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -145,7 +145,7 @@ srcs = m2["bib_source_counts_total"]
 labels_map = {
     "bib_file": "Tệp .bib độc lập",
     "bibitem": "\\bibitem nội tuyến trong .tex",
-    "bbl_missing": "Thiếu .bbl (M1 lọc)",
+    "bbl_missing": "Chỉ có .bbl (đã bị M1 lọc)",
     "none": "Không có tài liệu tham khảo",
     "both": "Kết hợp cả .bib và \\bibitem"
 }
@@ -157,27 +157,29 @@ fig_pie = go.Figure(go.Pie(
     labels=labels,
     values=values,
     hole=0.45,
-    textinfo="label+percent",
+    domain=dict(x=[0.0, 0.56], y=[0.0, 1.0]),
+    textinfo="percent",
+    textposition="auto",
+    insidetextorientation="horizontal",
+    hovertemplate="%{label}: %{value:,} bài (%{percent})<extra></extra>",
     marker=dict(colors=["#2ca02c", "#1f77b4", "#ff7f0e", "#d62728", "#9467bd"])
 ))
 
 fig_pie.update_layout(
     title="<b>Cơ cấu nguồn trích xuất tài liệu tham khảo trên 25,000 bài báo</b>",
     template="plotly_white",
-    height=400,
-    legend=dict(orientation="h", yanchor="bottom", y=-0.2, xanchor="center", x=0.5)
+    height=420,
+    margin=dict(t=70, b=35, l=20, r=20),
+    legend=dict(orientation="v", yanchor="middle", y=0.5, xanchor="left", x=0.60)
 )
 
-unified.render_plotly(fig_pie, height=400)
+unified.render_plotly(fig_pie, height=420)
 ```
 
 ---
 
 ## 4. Phân tích độ bao phủ và xử lý phiên bản rỗng
 
-Đề bài đặt ra nguyên tắc thiết kế nghiêm ngặt: *"A version without TeX sources, kept as an empty record by Milestone 1, yields no parsed elements: record the version as empty rather than skipping it, so coverage statistics and the tables below reflect reality."*
-
-Nhóm tuân thủ tuyệt đối nguyên tắc này:
 1. **Độ bao phủ đạt 100%:** Toàn bộ **40,896 phiên bản khai báo** đều được theo dõi trong pipeline phân tích cú pháp.
 2. **37,967 phiên bản có TeX hợp lệ (92.84%):** Được phân tích cây phân cấp hoàn chỉnh, tạo nút gốc `document` và các nhánh phần tử con.
 3. **2,929 phiên bản rỗng (7.16%):** Bao gồm các bài PDF-only hoặc phiên bản không tải được mã nguồn ở M1. Pipeline khởi tạo `VersionHierarchy` với `nodes = []`. Các phiên bản này không tạo cạnh giả trong bảng `hierarchy`, bảo đảm dữ liệu phản ánh chính xác thực tế khoa học.
@@ -187,7 +189,7 @@ Nhóm tuân thủ tuyệt đối nguyên tắc này:
 ## 5. Hiệu quả tối ưu hóa của thuật toán khử trùng lặp
 
 1. **Khử trùng lặp nội dung văn bản (`elements`):**
-   - Thuật toán so khớp chính xác sau làm sạch (lọc bỏ các lệnh định dạng TeX và chuẩn hóa công thức toán học) giúp loại bỏ **5,125,033 phần tử trùng lặp**, tiết kiệm **31.59% dung lượng** (từ 16.22 triệu dòng thô xuống còn 11.10 triệu dòng độc bản).
+   - Thuật toán so khớp chính xác sau làm sạch (lọc bỏ các lệnh định dạng TeX và chuẩn hóa công thức toán học) giúp loại bỏ **5,125,033 phần tử trùng lặp**, tiết kiệm **31.59% số lượng phần tử** (từ 16.22 triệu phần tử thô xuống còn 11.10 triệu phần tử độc bản).
    - Trong bảng `hierarchy`, các phiên bản cập nhật sau ($v_2, v_3, \dots$) chỉ cần trỏ `element_id` về phần tử đã tồn tại, giúp cấu trúc cơ sở dữ liệu quan hệ đạt độ nén tối đa.
 2. **Hợp nhất trường BibTeX (`Field Unionization`):**
-   - Thay vì ghi đè thô bạo, pipeline hợp nhất các trường thông tin (`title`, `authors`, `year`, `doi`, `journal`, `url`) giữa các phiên bản bài báo, đảm bảo độ đầy đủ thông tin cao nhất phục vụ huấn luyện mô hình ghép nối trích dẫn ở Milestone 3.
+   - Thay vì ghi đè, pipeline hợp nhất các trường thông tin (`title`, `authors`, `year`, `doi`, `journal`, `url`) giữa các phiên bản bài báo, đảm bảo độ đầy đủ thông tin cao nhất phục vụ huấn luyện mô hình ghép nối trích dẫn ở Milestone 3.

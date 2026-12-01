@@ -144,7 +144,7 @@ pd.DataFrame(rows + [tot])
 
 ## 6. Lịch sử phiên bản
 
-Lịch sử phiên bản là đầu vào của bước tải nguồn: nhóm chỉ tải nguồn của những phiên bản đã được metadata xác nhận, và coi là lỗi nếu có nguồn của một phiên bản không có trong danh sách này (mục 1.7). Vì vậy lịch sử phiên bản của một bài chỉ được coi là đầy đủ khi thỏa cả ba điều kiện:
+Lịch sử phiên bản là đầu vào của bước tải nguồn: nhóm chỉ tải nguồn của những phiên bản đã được metadata xác nhận, và coi là lỗi nếu có nguồn của một phiên bản không có trong danh sách ([mục 1.7](07-chat-luong.md)). Vì vậy lịch sử phiên bản của một bài chỉ được coi là đầy đủ khi thỏa cả ba điều kiện:
 
 1. Liên tục: các phiên bản là đúng 1, 2, …, N, không thiếu v1 và không có khoảng trống. Nhóm không bao giờ tự thêm một phiên bản mà arXiv không liệt kê.
 2. Đủ ngày: mọi phiên bản đều có ngày nộp.
@@ -164,14 +164,15 @@ fig.update_layout(
     xaxis_title="Số phiên bản của bài",
     yaxis_title="Số bài (log)",
     yaxis_type="log",
-    margin=dict(t=30, b=40),
+    yaxis=dict(range=[0, 4.7]),
+    margin=dict(t=45, b=40),
 )
 unified.render_plotly(fig, height=360)
 ```
 
 ## 7. Nguồn gốc dữ liệu
 
-Với mỗi bài, nhóm lưu lại URL request đã gửi tới OAI-PMH và đường dẫn trang tóm tắt `arxiv.org/abs/<id>`. Nhờ vậy, mọi giá trị trong bảng `papers` (mục 1.7) đều truy ngược được về đúng request đã tạo ra nó.
+Với mỗi bài, nhóm lưu lại URL request đã gửi tới OAI-PMH và đường dẫn trang tóm tắt `arxiv.org/abs/<id>`. Nhờ vậy, mọi giá trị trong bảng `papers` ([mục 1.7](07-chat-luong.md)) đều truy ngược được về đúng request đã tạo ra nó.
 
 ## 8. Tài liệu tham khảo
 

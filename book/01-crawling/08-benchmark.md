@@ -36,7 +36,7 @@ Toàn bộ các phiên chạy đều thực hiện trên máy ảo Google Colab 
 Ở mốc ban đầu (06/11), việc truy vấn trích dẫn qua Semantic Scholar Graph API gửi từng request GET riêng lẻ dễ gặp giới hạn tần suất (HTTP 429), khiến thời gian chạy mỗi phân dải kéo dài từ **26.02h đến 35.48h** qua `167` phiên.
 
 Ở đợt chạy **S2-Batch**, nhóm điều chỉnh luồng xử lý theo 3 hướng:
-1. Gom truy vấn Semantic Scholar thành các mẻ POST batch (tối đa `500` bài/lô).
+1. Gom truy vấn Semantic Scholar thành các mẻ POST batch (tối đa `100` bài/lô theo cấu hình chạy thực tế của nhóm).
 2. Truy vấn ngày nộp qua arXiv API theo lô `100` ID/request.
 3. Lưu bộ đệm cục bộ để tránh đọc/ghi lặp lại không cần thiết.
 
@@ -48,8 +48,8 @@ Nhờ đó, thời gian chạy mỗi dải giảm xuống còn **16.57h – 22.7
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Huỳnh Nhi** (`huynh-nhi`) | 35 $\to$ 14 phiên | 35.48 h | **18.55 h** | **-47.72%** | **1.91x** | 14,470 calls | 4,964 (99.28%) |
 | **Mẫn Nhi** (`man-nhi`) | 39 $\to$ 51 phiên | 34.09 h | **20.71 h** | **-39.24%** | **1.65x** | 14,950 calls | 4,951 (99.02%) |
-| **Hoàng** (`hoang`) | 37 $\to$ 28 phiên | 33.33 h | **22.77 h** | **-31.69%** | **1.46x** | 14,875 calls | 4,938 (98.76%) |
-| **Minh Trọng** (`trong`) | 29 $\to$ 11 phiên | 29.09 h | **16.69 h** | **-42.62%** | **1.74x** | 14,919 calls | 4,941 (98.82%) |
+| **Hoàng** (`hoang`) | 26 $\to$ 28 phiên | 33.33 h | **22.77 h** | **-31.69%** | **1.46x** | 14,875 calls | 4,938 (98.76%) |
+| **Minh Trọng** (`trong`) | 40 $\to$ 11 phiên | 29.09 h | **16.69 h** | **-42.62%** | **1.74x** | 14,919 calls | 4,941 (98.82%) |
 | **Phúc Khang** (`khang`) | 27 $\to$ 44 phiên | 26.02 h | **16.57 h** | **-36.31%** | **1.57x** | 15,109 calls | 4,938 (98.76%) |
 | **TOÀN NHÓM** | **167 $\to$ 148 phiên** | **26.02h – 35.48h** | **16.57h – 22.77h** | **-31.69% đến -47.72%** | **1.46x – 1.91x** | **74,323 calls** | **24,732 (98.93%)** |
 
@@ -127,13 +127,13 @@ unified.render_plotly(fig_bench, height=420)
 
 ## 4. Mức tiêu thụ tài nguyên phần cứng
 
-Trong các phiên chạy trên Google Colab CPU, mức tiêu thụ RAM và ổ đĩa được giữ ổn định:
+Số liệu RAM và dung lượng đĩa dưới đây tách biệt theo hai giai đoạn đo (mốc cơ sở 06/11 và phiên chạy cuối của đợt S2-Batch):
 
 1. **Bộ nhớ RAM (`RSS`):**
-   - **RAM đỉnh:** Dao động từ **255.13 MiB** đến **1,077.38 MiB** tùy theo độ phức tạp gói `.tar.gz` lớn nhất ở mỗi phiên. Mức đỉnh cao nhất chỉ chiếm khoảng **8.5%** trong tổng `12.67 GiB` RAM của Colab, không xảy ra tràn bộ nhớ (OOM).
-   - **RAM trung bình theo thời gian:** Nằm trong khoảng **93.49 MiB** đến **144.16 MiB**, cho thấy không có hiện tượng rò rỉ bộ nhớ qua nhiều giờ chạy liên tục.
+   - **Mốc 06/11:** RAM đỉnh dao động từ **195.15 MiB** (Hoàng) đến **1,077.38 MiB** (Mẫn Nhi) tùy theo kích thước và độ phức tạp gói `.tar.gz` xử lý trong phiên, chiếm tối đa **8.3%** trong tổng `12.67 GiB` RAM của Colab (`1,129,717,760 / 13,605,818,368` bytes). RAM trung bình theo thời gian ổn định ở mức **93.49 MiB – 144.16 MiB**, không có hiện tượng rò rỉ bộ nhớ qua nhiều giờ chạy liên tục.
+   - **Đợt S2-Batch (phiên cuối mỗi dải):** RAM đỉnh dao động từ **547.72 MiB** (Phúc Khang) đến **4,487.20 MiB** (Mẫn Nhi, ~**34.6%**) và **5,183.06 MiB** (Minh Trọng, ~**39.9%** tổng RAM Colab `12.67 GiB`), không xảy ra tràn bộ nhớ (OOM) trong các phiên đo.
 2. **Dung lượng đĩa cứng:**
-   - **Dung lượng dữ liệu lưu trữ:** Mỗi phân dải 5,000 bài tạo ra từ **1.34 GiB** đến **3.11 GiB** dữ liệu sạch (gồm nguồn `.tex`/`.bib` đã lọc hình ảnh và dữ liệu SQLite/JSONL).
-   - **Dung lượng đĩa đỉnh:** Tối đa đạt **3.20 GiB**, hoàn toàn nằm trong hạn mức `107.7 GiB` SSD của Colab runtime.
+   - **Mốc 06/11:** Mỗi phân dải `5,000` bài tạo từ **1.34 GiB** đến **3.11 GiB** dữ liệu sạch; dung lượng đĩa đỉnh tối đa đạt **3.20 GiB**.
+   - **Đợt S2-Batch (phiên cuối mỗi dải):** Dung lượng đĩa đỉnh từ **2.53 GiB** đến **3.99 GiB**, nằm trong hạn mức `107.7 GiB` SSD của Colab runtime.
 3. **Kiểm soát giới hạn tần suất API (HTTP Audit):**
-   - Toàn nhóm ghi nhận **74,323 request HTTP** trong đợt chạy S2-Batch. Các phản hồi HTTP 429 được xử lý bằng cơ chế Exponential Backoff kết hợp Jitter để tránh bị máy chủ gián đoạn kết nối hoặc chặn IP.
+   - Toàn nhóm ghi nhận **74,323 request HTTP** trong đợt chạy S2-Batch. Các phản hồi HTTP 429 vẫn xuất hiện trong quá trình gọi API (ví dụ phân dải Huỳnh Nhi có `90` lần `POST 429` so với `54` lần `POST 200` tới Semantic Scholar) và được thử lại bằng cơ chế **exponential backoff** (tôn trọng header `Retry-After`) để tiếp tục chạy mà không bị chặn IP.

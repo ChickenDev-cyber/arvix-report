@@ -7,15 +7,15 @@ kernelspec:
 # 1.6 Thống kê
 
 > **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Huỳnh Nhi (`TrinhNhi3011`)
+> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`)
 
-Tiểu mục này trình bày các chỉ số thống kê định lượng toàn diện của pipeline thu thập dữ liệu (Milestone 1). Toàn bộ dữ liệu được tổng hợp chuẩn hóa từ **100% kho ngữ liệu thực tế 25,000 bài báo** của 5 thành viên, phản ánh độ bao phủ, cơ cấu phiên bản, mạng lưới trích dẫn và hiệu quả lọc mã nguồn TeX.
+Mục này tổng hợp các chỉ số thống kê của pipeline thu thập dữ liệu (Milestone 1) trên **25,000 bài báo** thuộc 5 phân dải của nhóm, gồm độ bao phủ, phân bố số phiên bản, mạng lưới trích dẫn và hiệu quả lọc mã nguồn TeX.
 
 ---
 
 ## 1. Bảng 5 chỉ số bắt buộc theo yêu cầu đề bài
 
-Các chỉ số dưới đây được kết xuất tự động từ bộ dữ liệu chuẩn hóa của 5 thành viên (`huynh-nhi`, `man-nhi`, `hoang`, `trong`, `khang`), tuân thủ chặt chẽ đặc tả định dạng và phương pháp đo lường của đề tài:
+Các chỉ số dưới đây được tính từ bộ dữ liệu chuẩn hóa của 5 thành viên (`huynh-nhi`, `man-nhi`, `hoang`, `trong`, `khang`), áp dụng nhất quán đơn vị SI (`1 MB = 10⁶ B`, `1 KB = 10³ B`):
 
 | STT | Chỉ số bắt buộc theo đề | Giá trị tính toán toàn nhóm | Ghi chú & Phương pháp tính toán |
 |:---:|:---|:---:|:---|
@@ -24,26 +24,24 @@ Các chỉ số dưới đây được kết xuất tự động từ bộ dữ 
 | | **Kích thước trung bình mỗi bài (Sau lọc)** | **322.04 KB / version** (322,043 B)<br>Tích lũy bài: **~359 – 684 KB / bài** | Giảm **94.19%** dung lượng lưu trữ nhờ loại bỏ hình ảnh (`.png`, `.jpg`, `.pdf`, `.eps`) và file nhị phân, bảo toàn 100% mã nguồn `.tex` và `.bib` |
 | **3** | **Số reference trung bình mỗi bài** | **18.67 refs / bài** (Toàn bộ 25,000 bài)<br>**22.36 refs / bài** (20,878 bài có trích dẫn) | Tổng cộng **466,763 trích dẫn arXiv** được thu thập từ Semantic Scholar Graph API. Tỷ lệ bài báo có ít nhất một trích dẫn arXiv đạt **83.51%** |
 | **4** | **Tỷ lệ thành công crawl Reference Metadata** | **99.77%** (465,709 / 466,763 refs) | Tỷ lệ trích xuất thành công siêu dữ liệu (ngày nộp, tiêu đề, tác giả) qua arXiv API trên tổng số trích dẫn arXiv |
-| **5** | **Phạm vi khảo sát (`scope`)** | **25,000 bài** (179,012 ID ứng viên) | 5 dải ID được cung cấp|
+| **5** | **Phạm vi khảo sát** | **25,000 bài** (179,012 ID ứng viên) | 5 dải ID được cung cấp |
 
 ---
 
-## 2. Phương pháp tính toán & Phân biệt các thước đo lưu trữ
+## 2. Phương pháp tính toán và phân biệt hai thước đo lưu trữ
 
-Nhóm làm rõ phương pháp luận và sự khác biệt giữa hai góc nhìn đo lường dung lượng lưu trữ:
-
-### A. Đo lường theo phiên bản (`per_version_bytes`) vs Cộng dồn theo bài (`per_paper_sum_bytes`)
-1. **Góc nhìn từng phiên bản (`per_version_bytes`):**
-   Mỗi lần tải từ `export.arxiv.org` là một gói nén `.tar.gz` của một phiên bản cụ thể ($v_1, v_2, \dots$). Thước đo này tính trung bình trên các phiên bản TeX độc lập:
-   $$\overline{\text{Size}}_{\text{version}} = \frac{1}{|\mathcal{V}|} \sum_{v \in \mathcal{V}} \text{extracted\_bytes}(v) = 5.54 \text{ MB} \xrightarrow{\text{filter}} 322.04 \text{ KB} \quad (-94.19\%)$$
-2. **Góc nhìn tích lũy mỗi bài (`per_paper_sum_bytes`):**
-   Một bài báo khoa học trên arXiv thường trải qua nhiều lần sửa đổi. Tổng chi phí lưu trữ của một bài là tổng dung lượng của toàn bộ các phiên bản thuộc bài báo đó:
-   $$\text{RawBytes}(P_i) = \sum_{v \in \text{Versions}(P_i)} \text{extracted\_bytes}(v)$$
-   Theo góc nhìn này, một bài báo có dung lượng trung bình trước lọc từ **7.56 MB** đến **11.49 MB**, và sau lọc chỉ còn **359 KB** đến **684 KB** (tỷ lệ giảm dung lượng từ **93.43%** đến **95.25%**).
+### A. Đo theo từng phiên bản vs cộng dồn theo bài báo
+1. **Đo theo từng phiên bản:**
+   Mỗi lần tải từ `export.arxiv.org` là một gói nén `.tar.gz` của một phiên bản cụ thể ($v_1, v_2, \dots$). Trung bình trọng số trên `37,963` phiên bản TeX có số đo đạt:
+   $$\overline{\text{Size}}_{\text{version}} = \frac{1}{|\mathcal{V}|} \sum_{v \in \mathcal{V}} S_{\text{raw}}(v) = 5.54 \text{ MB} \xrightarrow{\text{filter}} 322.04 \text{ KB} \quad (-94.19\%)$$
+2. **Đo cộng dồn toàn bộ phiên bản theo bài:**
+   Một bài báo khoa học trên arXiv thường trải qua nhiều lần chỉnh sửa. Tổng dung lượng của một bài là tổng dung lượng của toàn bộ các phiên bản thuộc bài báo đó:
+   $$\text{RawBytes}(P_i) = \sum_{v \in \text{Versions}(P_i)} S_{\text{raw}}(v)$$
+   Theo góc nhìn này, mỗi bài báo có dung lượng trung bình trước lọc từ **7.56 MB** đến **11.49 MB**, và sau lọc còn **359 KB** đến **684 KB** (tỷ lệ giảm dung lượng từ **93.43%** đến **95.25%**).
 
 ### B. Tính đồng nhất trong đối chiếu kích thước lưu trữ
-- Chỉ số **cộng dồn theo bài (`per_paper_sum_bytes`)** phản ánh toàn bộ lịch sử các phiên bản của một bài báo và được đo đầy đủ trên **22,707 bài báo có dữ liệu nguồn TeX đo được** của cả 5 phân dải (trung bình trọng số toàn nhóm đạt **9.19 MB** trước lọc $\to$ **533 KB** sau lọc, giảm **94.20%**; trung bình cộng 5 phân dải đạt **9.18 MB** $\to$ **532 KB**, giảm **94.24%**).
-- Đối với thước đo **từng phiên bản riêng lẻ (`per_version_bytes`)**, số liệu thực thi chuẩn hóa từ cả 5 phân dải (`37,963` phiên bản có nguồn TeX) ghi nhận dung lượng từ **4.71 MB** đến **6.79 MB** trước lọc và **228 KB** đến **408 KB** sau lọc, đạt trung bình trọng số toàn nhóm **5.54 MB** $\to$ **322.04 KB** (giảm **94.19%**).
+- Chỉ số **cộng dồn theo bài** phản ánh toàn bộ lịch sử các phiên bản của một bài báo và được đo đầy đủ trên **22,707 bài báo có nguồn TeX đo được** của cả 5 phân dải (trung bình trọng số toàn nhóm đạt **9.19 MB** trước lọc $\to$ **533 KB** sau lọc, giảm **94.20%**; trung bình cộng 5 phân dải đạt **9.18 MB** $\to$ **532 KB**, giảm **94.24%**).
+- Đối với thước đo **từng phiên bản riêng lẻ**, số liệu từ cả 5 phân dải (`37,963` phiên bản có nguồn TeX) ghi nhận dung lượng từ **4.71 MB** đến **6.79 MB** trước lọc và **228 KB** đến **408 KB** sau lọc, đạt trung bình trọng số toàn nhóm **5.54 MB** $\to$ **322.04 KB** (giảm **94.19%**).
 
 ---
 
@@ -54,7 +52,7 @@ Nhóm làm rõ phương pháp luận và sự khác biệt giữa hai góc nhìn
 Trong tổng số 25,000 bài báo, nhóm ghi nhận tổng cộng **40,896 phiên bản khai báo** (trung bình **1.6358 phiên bản/bài**):
 - **14,341 bài báo** (tỷ lệ **57.36%**) chỉ có 1 phiên bản duy nhất ($v_1$).
 - **10,659 bài báo** (tỷ lệ **42.64%**) là bài đa phiên bản (từ $v_2$ đến $v_{13}$).
-- **4,284 bài báo** (tỷ lệ **17.14%**) đã được công bố tại các hội nghị / tạp chí (`venue_rate`).
+- **4,284 bài báo** (tỷ lệ **17.14%**) có thông tin nơi công bố tại hội nghị hoặc tạp chí.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -171,7 +169,7 @@ unified.render_plotly(fig_filter, height=420)
 
 ## 4. Bảng thống kê chi tiết theo 5 phân dải thành viên
 
-Bảng đối chiếu toàn diện 5 phân dải thu thập (5,000 bài báo/người) được tổng hợp chi tiết dưới đây:
+Bảng dưới đây tổng hợp chi tiết số liệu thu thập trên 5 phân dải (`5,000` bài báo/người):
 
 | Thành viên | Dải arXiv ID | Số bài hoàn thành | Phiên bản khai báo | Có Venue | arXiv Refs | Tỷ lệ Ref Complete | TB trước lọc (Per-version) | TB sau lọc (Per-version) | TB trước lọc (Per-paper) | TB sau lọc (Per-paper) | Tỷ lệ giảm |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|

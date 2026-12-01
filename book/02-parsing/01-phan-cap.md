@@ -98,6 +98,8 @@ Bộ quét nhận diện các khối tham khảo để loại trừ khỏi cây 
 - Các mục `\section{...}` có tiêu đề sau chuẩn hóa thuộc nhóm tham khảo (`references`, `reference`, `bibliography`, `works cited`, `literature cited`) sẽ bật cờ bỏ qua nội dung bên trong.
 - Khi gặp `\appendix` hoặc một `\section` thông thường mới, cờ loại trừ được tắt để **giữ lại đầy đủ** phần `Acknowledgements` và các phụ lục (`Appendix`).
 
+Mỗi nút trong cây được gán định danh chuẩn dạng `<arxiv_id>#<loại_nút><số_thứ_tự>` (ví dụ `2504.17523#root1` cho nút gốc phiên bản 1, `2504.17523#h1` cho tiêu đề mục, `2504.17523#s1` cho câu) để đồng bộ khi hợp nhất đa phiên bản ở mục 2.5.
+
 ---
 
 ## 4. Kiểm tra toàn vẹn cây
@@ -124,19 +126,19 @@ Song song với việc dựng cây nội dung, hệ thống trích xuất tài l
 
 ---
 
-## 6. Kết quả thực nghiệm toàn nhóm (25.000 bài báo)
+## 6. Kết quả thực nghiệm toàn nhóm (25,000 bài báo)
 
-Trên toàn bộ **25.000 bài báo** (`40.896` phiên bản khai báo), công đoạn phân tích cú pháp phân cấp đạt:
+Trên toàn bộ **25,000 bài báo** (`40,896` phiên bản khai báo), công đoạn phân tích cú pháp phân cấp đạt:
 
 | Chỉ số toàn nhóm | Giá trị | Ghi chú |
 |---|---:|---|
-| Số bài báo dựng được cây | **22.961** (`91,84%`) | `2.039` bài rỗng hoàn toàn (`8,16%`) |
-| Số phiên bản dựng được cây | **37.967 / 40.896** (`92,84%`) | Trung bình `426,3` cạnh/phiên bản có cây |
-| Phần tử duy nhất (`elements`) | **11.098.189** | Giảm `31,59%` từ `16.223.222` phần tử thô |
-| Tổng số cạnh cha–con (`hierarchy`) | **16.185.255** | Kết nối toàn bộ 11 loại nút `ElementKind` |
-| Tổng mục `bibtex` sau hợp nhất | **975.674** | Trên `19.204` bài có thư mục tham khảo |
+| Số bài báo dựng được cây | **22,961** (`91.84%`) | `2,039` bài rỗng hoàn toàn (`8.16%`) |
+| Số phiên bản dựng được cây | **37,967 / 40,896** (`92.84%`) | Trung bình `426.3` cạnh/phiên bản có cây |
+| Phần tử duy nhất (`elements`) | **11,098,189** | Giảm `31.59%` từ `16,223,222` phần tử thô |
+| Tổng số cạnh cha–con (`hierarchy`) | **16,185,255** | Kết nối toàn bộ 11 loại nút `ElementKind` |
+| Tổng mục `bibtex` sau hợp nhất | **975,674** | Trên `19,204` bài có thư mục tham khảo |
 
-Riêng trên dải của **Mẫn Nhi** (`2501.12642` – `2501.17641`): `4.544` bài dựng được cây (`90,88%`), `456` bài rỗng, `7.592 / 8.251` phiên bản có cây (`92,01%`), `2.221.136` phần tử duy nhất (giảm `32,22%` từ `3.276.789`), `3.269.197` cạnh `hierarchy`, và `195.360` mục `bibtex` trên `3.819` bài.
+Riêng trên dải của **Mẫn Nhi** (`2501.12642` – `2501.17641`): `4,544` bài dựng được cây (`90.88%`), `456` bài rỗng, `7,592 / 8,251` phiên bản có cây (`92.01%`), `2,221,136` phần tử duy nhất (giảm `32.22%` từ `3,276,789`), `3,269,197` cạnh `hierarchy`, và `195,360` mục `bibtex` trên `3,819` bài.
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -179,7 +181,7 @@ fig.update_yaxes(type="log", title_text="Số lượng (thang log)", row=1, col=
 fig.update_yaxes(title_text="Số cạnh hierarchy", row=1, col=2)
 fig.update_xaxes(tickangle=-25, row=1, col=1)
 fig.update_layout(
-    title="Kết quả phân tích cú pháp phân cấp toàn nhóm (25.000 bài)",
+    title="Kết quả phân tích cú pháp phân cấp toàn nhóm (25,000 bài)",
     showlegend=False,
     template="plotly_white",
 )

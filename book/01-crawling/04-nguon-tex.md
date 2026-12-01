@@ -131,8 +131,10 @@ Với mỗi phiên bản, nhóm ghi năm số đo:
 Ba phần cuối phải cộng lại bằng dung lượng trước lọc:
 
 $$
-\text{trước lọc} = \text{giữ lại} + \text{hình bị bỏ} + \text{file khác bị bỏ}
+S_{\text{raw}} = S_{\text{retained}} + S_{\text{figure\_dropped}} + S_{\text{other\_dropped}}
 $$
+
+trong đó $S_{\text{raw}}$ là dung lượng trước lọc, $S_{\text{retained}}$ là dung lượng giữ lại, $S_{\text{figure\_dropped}}$ là dung lượng hình bị bỏ và $S_{\text{other\_dropped}}$ là dung lượng file khác bị bỏ.
 
 Với phiên bản không có TeX, dung lượng trước lọc và hai phần bị bỏ không được đo (vì không giải nén), còn dung lượng giữ lại bằng 0. Đẳng thức trên được kiểm tra trên mọi phiên bản có đủ số đo.
 

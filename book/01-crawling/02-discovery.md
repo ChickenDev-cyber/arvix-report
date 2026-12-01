@@ -3,7 +3,7 @@ kernelspec:
   name: python3
   display_name: Python 3
 ---
-# 1.2 Khám phá bài báo (discovery)
+# 1.2 Dò tìm danh sách bài báo
 
 > **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
 > **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
@@ -32,7 +32,7 @@ Năm dải mã arXiv được phân công cho năm thành viên:
 | `man-nhi` | 2025-01, ID 12642 | 2025-01, ID 17641 |
 | `huynh-nhi` | 2024-09, ID 3594 | 2024-09, ID 8593 |
 
-Các mốc được tính gộp cả hai đầu (`inclusive`). Bộ sinh ID tạo mã theo tháng với phần số thứ tự gồm năm chữ số, ví dụ `2501.12642`. Nếu dải đi qua tháng tiếp theo, hệ thống tăng tháng và bắt đầu lại số thứ tự theo mốc kết thúc đã cấu hình. Không thể suy luận số bài thực tế từ tổng số ID ứng viên vì nhiều ID cuối tháng không tồn tại.
+Các mốc được tính gộp cả hai đầu (`inclusive`). Bộ sinh ID tạo mã theo tháng với phần số thứ tự gồm năm chữ số, ví dụ `2501.12642`. Nếu dải đi qua tháng tiếp theo, hệ thống tăng tháng, quét đến hết `99999` của tháng trước rồi đặt lại số thứ tự từ `00001` cho đến mốc kết thúc đã cấu hình của tháng sau. Không thể suy luận số bài thực tế từ tổng số ID ứng viên vì nhiều ID cuối tháng không tồn tại.
 
 ## 3. Quy trình xử lý
 
@@ -50,17 +50,17 @@ Hệ thống duyệt từng tháng trong cấu hình để sinh danh sách ID �
 
 ### 3.2. Gửi request và kiểm tra phản hồi
 
-Hệ thống gửi danh sách ID tới arXiv Atom API và kiểm tra tính hợp lệ của XML, các entry lỗi, ID trả về ngoài danh sách hỏi và tính đầy đủ của phân trang. Phản hồi HTTP 200 không tự động đồng nghĩa với thành công nếu nội dung Atom feed bị cắt xén hoặc thiếu mục.
+Hệ thống gửi danh sách ID tới arXiv Atom API và kiểm tra tính hợp lệ của XML, các entry lỗi, ID trả về ngoài danh sách truy vấn và tính đầy đủ của phân trang. Phản hồi HTTP 200 không tự động đồng nghĩa với thành công nếu nội dung Atom feed bị cắt xén hoặc thiếu mục.
 
-Client áp dụng timeout 30 giây, tối đa 3 lần thử cho mỗi request và khoảng nghỉ mặc định 3 giây giữa hai lần gọi. Các lỗi mạng, HTTP 429 và lỗi máy chủ (500, 502, 503, 504) được tự động thử lại, đồng thời tôn trọng thời gian chờ trong header `Retry-After` nếu có.
+Client áp dụng timeout 30 giây, tối đa 3 lần thử cho mỗi request và thời gian chờ tối thiểu 3 giây giữa hai lần gọi. Các lỗi mạng, HTTP 429 và lỗi máy chủ (500, 502, 503, 504) được tự động thử lại, đồng thời tuân thủ thời gian chờ quy định trong header `Retry-After` nếu có.
 
-### 3.3. Xác minh ID còn mơ hồ
+### 3.3. Xác minh từng ID chưa đủ căn cứ phân loại
 
-Nếu một lô nhiều ID cho phản hồi chưa đủ kết luận, hệ thống truy vấn riêng từng ID. Một ID chỉ bị đưa vào danh sách `excluded` khi phản hồi đơn lẻ hợp lệ và đầy đủ nhưng không chứa entry tương ứng; các trường hợp chưa đủ bằng chứng giữ ở trạng thái `unresolved`.
+Nếu một lô nhiều ID nhận phản hồi XML hợp lệ nhưng thiếu thông tin phân trang đầy đủ hoặc lỗi payload (`invalid_payload`), hệ thống giữ lại các ID đã xác nhận trong lô rồi truy vấn riêng từng ID còn thiếu. Ngược lại, nếu lô gặp lỗi `rate_limited` (HTTP 429), lỗi máy chủ 5xx hoặc lỗi mạng, hệ thống đánh dấu ngay các ID chưa xác định thành `unresolved` để không làm gia tăng lưu lượng request. Một ID chỉ được đưa vào `excluded` khi phản hồi đơn lẻ hợp lệ và đầy đủ nhưng không chứa entry tương ứng.
 
-### 3.4. Checkpoint và chạy tiếp
+### 3.4. Lưu điểm phục hồi và tiếp tục thực thi
 
-Kết quả phân loại Discovery được lưu checkpoint theo từng lô. Các lô đã xác minh được tái sử dụng khi chạy tiếp; chỉ những ID ở trạng thái `unresolved` mới cần truy vấn lại, đồng thời đối chiếu thông tin dải ID và danh sách lô để tránh dùng nhầm dữ liệu của phạm vi khác.
+Kết quả phân loại Discovery được lưu checkpoint theo từng lô. Các lô đã xác minh được tái sử dụng khi khôi phục lượt chạy; chỉ những ID ở trạng thái `unresolved` mới cần truy vấn lại, đồng thời đối chiếu thông tin dải ID và danh sách lô để tránh dùng nhầm dữ liệu của phạm vi khác.
 
 ## 4. Trạng thái kết quả
 
@@ -74,15 +74,15 @@ Kết quả phân loại Discovery được lưu checkpoint theo từng lô. Cá
 
 ## 5. Lựa chọn nguồn dữ liệu
 
-Hệ thống sử dụng **arXiv Atom API** cho công đoạn Discovery (xác định danh sách ID tồn tại theo lô `id_list`), tách biệt với giao thức **OAI-PMH arXivRaw** dùng ở công đoạn Metadata để khai thác toàn bộ lịch sử phiên bản và chi tiết tác giả.
+Hệ thống sử dụng **arXiv Atom API** cho công đoạn Discovery (xác định danh sách ID tồn tại theo lô `id_list`), tách biệt với giao thức **OAI-PMH `arXivRaw`** dùng ở công đoạn Metadata để khai thác toàn bộ lịch sử phiên bản và chi tiết tác giả.
 
 ## 6. Dữ liệu và biểu đồ từ kết quả thực nghiệm
 
-Toàn nhóm đã rà soát tổng cộng **179.012 ID ứng viên** để thu được đúng **25.000 bài báo hợp lệ** (5.000 bài/thành viên). Hai dải bắc ngang ranh giới tháng (`trong`: `2504.17523–2505.00665` quét `83.142` ID; `khang`: `2506.20788–2507.01658` quét `80.870` ID) phải quét cạn tới `99999` của tháng đầu trước khi chuyển tháng mới, trong khi 3 dải nội tháng (`hoang`, `man-nhi`, `huynh-nhi`) quét đúng `5.000` ID.
+Toàn nhóm đã rà soát tổng cộng **179,012 ID ứng viên** để thu được đúng **25,000 bài báo hợp lệ** (`5,000` bài/thành viên). Hai dải bắc ngang ranh giới tháng (`trong`: `2504.17523–2505.00665` quét `83,142` ID; `khang`: `2506.20788–2507.01658` quét `80,870` ID) phải quét cạn tới `99999` của tháng đầu trước khi chuyển tháng mới, trong khi 3 dải nội tháng (`hoang`, `man-nhi`, `huynh-nhi`) quét đúng `5,000` ID.
 
 Riêng dải của Mẫn Nhi (`2501.12642` – `2501.17641`):
-- Số ID ứng viên đã kiểm tra: `5.000 / 5.000` (chia 50 lô, `0` bị loại, `0` chưa xác minh).
-- Thời gian thực thi Discovery: `168,5` giây trong đợt chạy chuẩn hóa.
+- Số ID ứng viên đã kiểm tra: `5,000 / 5,000` (chia 50 lô, `0` ID ngoài phạm vi tồn tại, `0` ID chưa xác minh).
+- Thời gian thực thi Discovery: `168.5` giây trong đợt chạy chuẩn hóa (`S2-Batch`).
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -114,4 +114,3 @@ fig.update_layout(
 )
 unified.render_plotly(fig, height=380)
 ```
-

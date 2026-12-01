@@ -20,6 +20,8 @@
     </marker>
   </defs>
 
+  <rect x="0" y="0" width="960" height="370" rx="12" fill="#ffffff"/>
+
   <!-- External Sources -> Milestone 1 -->
   <rect x="25" y="18" width="130" height="42" rx="8" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.5"/>
   <text x="90" y="44" text-anchor="middle" class="sans src-text">arXiv API / OAI</text>
@@ -54,7 +56,7 @@
   <text x="683" y="128" class="sans tag" fill="#4338ca">MILESTONE 3</text>
   <text x="683" y="154" class="sans card-title">Xếp hạng trích dẫn</text>
   <text x="683" y="182" class="sans card-item">• Gán nhãn &amp; chia tập theo bài báo</text>
-  <text x="683" y="204" class="sans card-item">• Đặc trưng nội bộ &amp; Top-5 Ranker</text>
+  <text x="683" y="204" class="sans card-item">• Đặc trưng nội bộ &amp; xếp hạng Top-5</text>
 
   <!-- Stage Outputs (Row 3) -->
   <rect x="25" y="266" width="270" height="58" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>

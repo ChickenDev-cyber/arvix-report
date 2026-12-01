@@ -21,6 +21,8 @@
     </marker>
   </defs>
 
+  <rect x="0" y="0" width="920" height="676" rx="12" fill="#ffffff"/>
+
   <!-- Row 1: Cấu hình dải ID -->
   <rect x="335" y="18" width="230" height="44" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
   <text x="450" y="45" text-anchor="middle" class="sans title">Cấu hình dải ID</text>
@@ -76,7 +78,7 @@
   <rect x="688" y="472" width="196" height="52" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
   <text x="786" y="494" text-anchor="middle" class="sans title" font-size="13.5">arXiv API</text>
   <text x="786" y="512" text-anchor="middle" class="sans sub">Bổ sung ngày nộp v1</text>
-  <path d="M 758 422 L 758 446 Q 758 456 768 456 L 776 456 Q 786 456 786 466" class="arrow-dashed" marker-end="url(#head-indigo)"/>
+  <path d="M 758 428 L 758 442 Q 758 449 765 449 L 779 449 Q 786 449 786 456 L 786 466" class="arrow-dashed" marker-start="url(#head-indigo)" marker-end="url(#head-indigo)"/>
 
   <!-- Fan-in T2, T3, T4 -> Kết quả chuẩn hóa (symmetric parallel drop-ins) -->
   <path d="M 210 422 L 210 436 Q 210 446 220 446 L 365 446 Q 375 446 375 456 L 375 468" class="arrow" marker-end="url(#head)"/>

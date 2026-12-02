@@ -5,11 +5,6 @@ kernelspec:
 ---
 # 1.2 Dò tìm danh sách bài báo
 
-> **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
----
-
 ## 1. Mục tiêu
 
 Discovery tạo danh sách ID ứng viên theo dải được giao, gửi các ID đến arXiv API để xác minh bài tồn tại và phân loại từng ID thành:
@@ -80,10 +75,6 @@ Hệ thống sử dụng **arXiv Atom API** cho công đoạn Discovery (xác đ
 
 Toàn nhóm đã rà soát tổng cộng **179,012 ID ứng viên** để thu được đúng **25,000 bài báo hợp lệ** (`5,000` bài/thành viên). Hai dải bắc ngang ranh giới tháng (`trong`: `2504.17523–2505.00665` quét `83,142` ID; `khang`: `2506.20788–2507.01658` quét `80,870` ID) phải quét cạn tới `99999` của tháng đầu trước khi chuyển tháng mới, trong khi 3 dải nội tháng (`hoang`, `man-nhi`, `huynh-nhi`) quét đúng `5,000` ID.
 
-Riêng dải của Mẫn Nhi (`2501.12642` – `2501.17641`):
-- Số ID ứng viên đã kiểm tra: `5,000 / 5,000` (chia 50 lô, `0` ID ngoài phạm vi tồn tại, `0` ID chưa xác minh).
-- Thời gian thực thi Discovery: `168.5` giây trong đợt chạy chuẩn hóa (`S2-Batch`).
-
 ```{code-cell} python
 :tags: [remove-input]
 import sys
@@ -107,8 +98,13 @@ fig = go.Figure(data=[
 ])
 fig.update_layout(
     title=f"Discovery toàn nhóm: {m1['total_discovery_candidates']:,} ứng viên → {m1['total_papers']:,} bài báo",
-    yaxis_type="log",
-    yaxis_title="Số lượng ID (thang log)",
+    yaxis=dict(
+        title="Số lượng ID (thang log)",
+        type="log",
+        range=[3.0, 5.2],
+        tickvals=[1000, 5000, 10000, 50000, 100000],
+        ticktext=["1,000", "5,000", "10,000", "50,000", "100,000"],
+    ),
     barmode="group",
     template="plotly_white",
 )

@@ -5,11 +5,6 @@ kernelspec:
 ---
 # 3.2 Gán nhãn thủ công & tự động
 
-> **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
-> **Reviewer:** Phúc Khang (`@khang1108`) / Huy Hoàng (`@huynhhuyhoang2006@gmail.com`)
-
----
-
 ## 1. Tổng quan nguồn nhãn
 
 Trong Milestone 3, tập dữ liệu gán nhãn gồm **2,525 bài báo** (`505` bài/thành viên) được tách theo bài báo thành `2,505` bài huấn luyện, `10` bài kiểm định (`valid`) và `10` bài kiểm tra (`test`):
@@ -89,9 +84,10 @@ m_other = [manual_by_owner[o]["rows"] - manual_by_owner[o]["status_counts"].get(
 fig = make_subplots(
     rows=1, cols=2,
     subplot_titles=(
-        f"Phân bố trạng thái trên {labels['total_rows']:,} dòng predictions",
-        f"Nhãn thủ công theo thành viên ({labels['manual_audit']['totals']['matched']:,} matched)",
+        f"Trạng thái {labels['total_rows']:,} dòng predictions",
+        f"Nhãn thủ công ({labels['manual_audit']['totals']['matched']:,} matched)",
     ),
+    horizontal_spacing=0.10,
 )
 fig.add_trace(
     go.Bar(
@@ -101,19 +97,20 @@ fig.add_trace(
         marker_color=["#64748b", "#16a34a", "#f59e0b", "#ef4444"],
         text=[f"{v:,}" for v in s_vals],
         textposition="outside",
+        showlegend=False,
     ),
     row=1, col=1,
 )
 fig.add_trace(go.Bar(name="matched", x=owners, y=m_matched, marker_color="#2563eb"), row=1, col=2)
 fig.add_trace(go.Bar(name="no_match / unreviewed", x=owners, y=m_other, marker_color="#cbd5e1"), row=1, col=2)
-fig.update_yaxes(type="log", title_text="Số dòng (thang log)", row=1, col=1)
+fig.update_yaxes(type="log", range=[0.5, 5.4], title_text="Số dòng (thang log)", row=1, col=1)
 fig.update_yaxes(title_text="Số cặp nhãn thủ công", row=1, col=2)
 fig.update_layout(
     title="Tổng hợp phân bố nhãn toàn cục & kiểm toán gán nhãn thủ công (Milestone 3)",
     barmode="stack",
     template="plotly_white",
-    margin=dict(t=95),
-    legend=dict(orientation="h", yanchor="bottom", y=1.05, xanchor="right", x=1),
+    margin=dict(t=80, b=85, l=55, r=20),
+    legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
 )
-unified.render_plotly(fig, height=400)
+unified.render_plotly(fig, height=420)
 ```

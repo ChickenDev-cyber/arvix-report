@@ -5,9 +5,6 @@ kernelspec:
 ---
 # 1.4 Nguồn TeX/BibTeX và loại hình
 
-> **Người phụ trách:** Huỳnh Nhi (`@TrinhNhi3011`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
 ```{code-cell} python
 :tags: [remove-cell]
 import sys
@@ -57,9 +54,12 @@ for o in OWNERS:
         "Tỷ lệ thành công (%)": round(s["source_success_rate"] * 100, 2),
     })
 df = pd.DataFrame(rows)
-tot = df.drop(columns=["Thành viên", "Tỷ lệ thành công (%)"]).sum()
-tot["Thành viên"] = "Tổng"
-tot["Tỷ lệ thành công (%)"] = round(tot["Thành công"] / tot["Phiên bản khai báo"] * 100, 2)
+sums = df.drop(columns=["Thành viên", "Tỷ lệ thành công (%)"]).sum()
+tot = {
+    "Thành viên": "Tổng",
+    **{k: int(v) for k, v in sums.items()},
+    "Tỷ lệ thành công (%)": round(float(sums["Thành công"]) / float(sums["Phiên bản khai báo"]) * 100, 2),
+}
 pd.concat([df, pd.DataFrame([tot])], ignore_index=True)
 ```
 

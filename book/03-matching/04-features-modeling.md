@@ -5,9 +5,6 @@ kernelspec:
 ---
 # 3.4 Trích xuất đặc trưng & Mô hình xếp hạng
 
-> **Người phụ trách:** Phúc Khang (`@khang1108`)  
-> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`)
-
 Bài toán đối sánh trích dẫn trong Milestone 3 được phát biểu dưới dạng bài toán xếp hạng ứng viên theo từng bài báo $p$: từ $m = |\mathcal{E}_p|$ mục tham khảo đã chuẩn hóa trong bảng `bibtex` và $n = |\mathcal{R}_p|$ tài liệu ứng viên trong bảng `references` của chính bài $p$, hệ thống dựng ma trận đặc trưng kích thước $m \times n \times 24$ và gán điểm xếp hạng cho mọi cặp $(e_i, r_j) \in \mathcal{E}_p \times \mathcal{R}_p$. Toàn bộ quy trình tiền xử lý, biến đổi đặc trưng, huấn luyện và suy luận vận hành trên CPU theo nguyên tắc **Zero External Knowledge** — không truy vấn API bên ngoài và không dùng mô hình ngôn ngữ tiền huấn luyện sẵn. Trên phân vùng huấn luyện gồm `2,505` bài báo (`34,334` truy vấn đã gán nhãn khớp: `1,014` thủ công và `33,320` tự động), hệ thống xử lý tổng cộng `1,561,952` cặp ứng viên (tỷ lệ dương trên âm `1 : 44.5`).
 
 ---
@@ -35,7 +32,7 @@ Mọi hàm làm sạch và trích xuất đặc trưng chỉ tiếp nhận dữ 
 
 ---
 
-## 2. Thiết kế 24 đặc trưng thuộc 5 nhóm và phân tích đơn biến (E6)
+## 2. Thiết kế 24 đặc trưng thuộc 5 nhóm và phân tích đơn biến
 
 ### 2.1. Đặc tả toán học của 24 đặc trưng
 
@@ -60,8 +57,8 @@ Với mỗi cặp $(e_i, r_j)$ trong ma trận $m \times n$ của bài báo $p$,
 | | `author_overlap` | $|S_e \cap S_r|$ | Số lượng họ tác giả trùng nhau (hữu ích khi danh sách dài) |
 | | `entry_authors_missing` | $\mathbb{I}[|A_e| = 0]$ | Cờ báo mục BibTeX thiếu thông tin tác giả |
 | **`year`** (`3`) | `year_delta` | $y_e - y_r$ nếu cả hai năm cùng hợp lệ, ngược lại `0` | Độ lệch năm có dấu (bản tạp chí thường ra sau bản arXiv `0–1` năm) |
-| | `abs_year_delta_le1` | $\mathbb{I}[y_e, y_r \text{ hợp lệ} \land |y_e - y_r| \le 1]$ | Xác nhận khoảng thời gian công bố tương thích |
-| | `year_missing` | $\mathbb{I}[y_e \text{ rỗng} \lor y_r \text{ rỗng}]$ | Cờ báo khuyết thông tin năm ở một trong hai phía |
+| | `abs_year_delta_le1` | $\mathbb{I}[y_e, y_r \neq \varnothing \land |y_e - y_r| \le 1]$ | Xác nhận khoảng thời gian công bố tương thích |
+| | `year_missing` | $\mathbb{I}[y_e = \varnothing \lor y_r = \varnothing]$ | Cờ báo khuyết thông tin năm ở một trong hai phía |
 | **`group`** (`5`) | `title_rank_in_entry` | Thứ hạng của ứng viên $j$ trong hàng $i$ theo $-s_{ij}$ với $s_{ij} = \max(\texttt{tfidf\_char\_cos}_{ij}, \texttt{token\_set\_ratio}_{ij})$ | Vị trí tương đối của ứng viên so với các ứng viên cạnh tranh cùng truy vấn |
 | | `gap_to_best` | $\max_k s_{ik} - s_{ij}$ | Khoảng cách điểm giữa ứng viên $j$ và ứng viên tiêu đề cao nhất của mục $i$ |
 | | `z_in_entry` | $(s_{ij} - \bar{s}_{i\cdot}) / \sigma_{i\cdot}$ (bằng `0` nếu $\sigma_{i\cdot} = 0$) | Độ nổi bật chuẩn hóa của ứng viên $j$ trên phân phối điểm nội mục $i$ |
@@ -70,9 +67,9 @@ Với mỗi cặp $(e_i, r_j)$ trong ma trận $m \times n$ của bài báo $p$,
 
 Lưu ý rằng nhóm `group` chỉ dùng điểm tương đồng không giám sát $s_{ij}$ trên chính ma trận $m \times n$ của bài báo $p$, nên vận hành hợp lệ tại bước suy luận mà không chạm vào nhãn.
 
-### 2.2. Phân tích phân biệt đơn biến (E6) và cơ chế bù trừ trọng số tuyến tính
+### 2.2. Phân tích phân biệt đơn biến và cơ chế bù trừ trọng số tuyến tính
 
-Thực nghiệm hồ sơ đặc trưng `E6` trên toàn bộ `1,561,952` cặp thuộc tập `train` (`34,334` cặp dương và `1,527,618` cặp âm) kết hợp với vector trọng số chuẩn hóa của mô hình `Logistic Regression (C = 0.1)` (hệ số chặn `-16.4441`) bộc lộ ba đặc tính cấu trúc quan trọng:
+Thực nghiệm đo khả năng phân biệt đơn biến của từng đặc trưng trên toàn bộ `1,561,952` cặp thuộc tập `train` (`34,334` cặp dương và `1,527,618` cặp âm) kết hợp với vector trọng số chuẩn hóa của mô hình `Logistic Regression (C = 0.1)` (hệ số chặn `-16.4441`) bộc lộ ba đặc tính cấu trúc quan trọng:
 
 1. **Sức mạnh phân tách nội nhóm của `gap_to_best` và `title_rank_in_entry`:** Do khoảng cách điểm tới ứng viên đầu bảng càng nhỏ thì xác suất khớp càng cao, `gap_to_best` đạt trung bình `0.00065` trên cặp dương so với `0.5502` trên cặp âm. Giá trị `ROC-AUC` thô bằng `0.00105` tương ứng với sức phân biệt theo chiều nghịch $\mathrm{AUC}(-x) = 1 - 0.00105 = \mathbf{0.99895}$ — cao nhất trong cả 24 đặc trưng — và nhận trọng số âm lớn nhất trong mô hình tuyến tính (**`-3.3166`**). Tương tự, `title_rank_in_entry` có giá trị trung bình `1.096` ở cặp dương so với `35.146` ở cặp âm ($\mathrm{AUC}(-x) = \mathbf{0.99779}$).
 2. **Độ đặc hiệu của tín hiệu mã arXiv:** Đặc trưng `id_exact` có giá trị trung bình `0.21675` ở cặp dương (tức `21.68%` truy vấn khớp có kèm mã arXiv) và bằng **`0.000000`** trên toàn bộ `1,527,618` cặp âm (`0` dương tính giả). Nhờ độ tinh khiết này, `id_exact` mang trọng số dương lớn nhất (**`+3.2443`**), còn `id_conflict` mang trọng số phạt **`-1.4527`** để loại trừ các ứng viên có mã định danh xung đột.
@@ -124,8 +121,8 @@ fig = make_subplots(
     cols=2,
     shared_yaxes=True,
     subplot_titles=(
-        "Trọng số chuẩn hóa Logistic Regression (C = 0.1)",
-        "Khả năng tách đơn biến max(AUC, 1 - AUC) [E6]",
+        "Trọng số Logistic Regression (C = 0.1)",
+        "Phân biệt đơn biến max(AUC, 1 − AUC)",
     ),
     horizontal_spacing=0.06,
 )
@@ -181,12 +178,12 @@ fig.update_xaxes(title_text="Hệ số chuẩn hóa", range=[-4.3, 4.3], row=1, 
 fig.update_xaxes(title_text="ROC-AUC theo hướng phân biệt ((-): nghịch biến)", range=[0.48, 1.15], row=1, col=2)
 fig.update_layout(
     barmode="overlay",
-    title="Hồ sơ 24 đặc trưng trên 1,561,952 cặp huấn luyện (E6 & trọng số mô hình chọn lọc)",
+    title="Hồ sơ 24 đặc trưng trên 1,561,952 cặp huấn luyện (AUC đơn biến & trọng số mô hình)",
     template="plotly_white",
-    legend=dict(orientation="h", yanchor="bottom", y=1.05, xanchor="left", x=0),
-    margin=dict(t=95, b=45, l=160, r=30),
+    legend=dict(orientation="h", yanchor="top", y=-0.10, xanchor="center", x=0.5),
+    margin=dict(t=80, b=85, l=160, r=30),
 )
-unified.render_plotly(fig, height=680)
+unified.render_plotly(fig, height=700)
 ```
 
 ---
@@ -261,6 +258,7 @@ fig.add_trace(
         marker_color="#2563eb",
         text=[f"{v:.5f}" for v in norm_all],
         textposition="outside",
+        textfont=dict(size=9),
         hovertemplate="%{x}<br>Thường (all): %{y:.6f}<extra></extra>",
     )
 )
@@ -272,6 +270,7 @@ fig.add_trace(
         marker_color="#f59e0b",
         text=[f"{v:.5f}" for v in mask_all],
         textposition="outside",
+        textfont=dict(size=9),
         hovertemplate="%{x}<br>Che ID (all): %{y:.6f}<extra></extra>",
     )
 )
@@ -293,29 +292,29 @@ fig.add_annotation(
     text="Cấu hình chọn (#0): LR C=0.1, Base",
     showarrow=True,
     arrowhead=2,
-    ax=55,
-    ay=-32,
+    ax=65,
+    ay=-28,
     bgcolor="#eff6ff",
     bordercolor="#2563eb",
 )
 
-fig.update_yaxes(title_text="CV MRR@5 (phóng cận trục tung)", range=[0.9960, 1.0007])
+fig.update_yaxes(title_text="CV MRR@5 (phóng cận trục tung)", range=[0.9960, 1.0009])
 fig.update_xaxes(tickangle=-25)
 fig.update_layout(
     barmode="group",
-    title="Chọn siêu tham số qua Group K-Fold 5 nếp (10 cấu hình trên 2,505 bài train)",
+    title="Chọn siêu tham số qua Group K-Fold 5 nếp (2,505 bài train)",
     template="plotly_white",
-    legend=dict(orientation="h", yanchor="bottom", y=1.06, xanchor="left", x=0),
-    margin=dict(t=95, b=85, l=65, r=25),
+    legend=dict(orientation="h", yanchor="top", y=-0.30, xanchor="center", x=0.5),
+    margin=dict(t=75, b=115, l=65, r=25),
 )
-unified.render_plotly(fig, height=450)
+unified.render_plotly(fig, height=480)
 ```
 
 ---
 
-## 4. Thực nghiệm đối chứng loại bỏ nhóm đặc trưng (E3)
+## 4. Thực nghiệm đối chứng loại bỏ nhóm đặc trưng
 
-Để đo mức độ đóng góp thực chất của từng nhóm đặc trưng trên cấu hình đã chọn (`Logistic Regression C = 0.1, augment = False`), thực nghiệm `E3` lần lượt loại bỏ từng nhóm (`-id`, `-title`, `-author`, `-year`, `-group`) bằng cách đặt giá trị các cột tương ứng về `0.0` và chạy lại toàn bộ `Group K-Fold` 5 nếp trên tập `train` (`34,334` truy vấn) ở cả chế độ thường và chế độ che mã định danh.
+Để đo mức độ đóng góp thực chất của từng nhóm đặc trưng trên cấu hình đã chọn (`Logistic Regression C = 0.1, augment = False`), phép thử đối chứng lần lượt loại bỏ từng nhóm (`-id`, `-title`, `-author`, `-year`, `-group`) bằng cách đặt giá trị các cột tương ứng về `0.0` và chạy lại toàn bộ `Group K-Fold` 5 nếp trên tập `train` (`34,334` truy vấn) ở cả chế độ thường và chế độ che mã định danh.
 
 | Biến thể đối chứng | Thường (`all`, `n=34,334`) | Chênh lệch $\Delta$ (`normal.all`) | Thường (`manual`, `n=1,014`) | Che ID (`all`, `n=34,334`) | Che ID (`manual`, `n=1,014`) |
 |:---|---:|---:|---:|---:|---:|
@@ -391,23 +390,23 @@ fig.add_trace(
     )
 )
 
-fig.update_yaxes(title_text="CV MRR@5 (phóng cận trục tung)", range=[0.9955, 1.0005])
+fig.update_yaxes(title_text="CV MRR@5 (phóng cận trục tung)", range=[0.9955, 1.0007])
 fig.update_layout(
     barmode="group",
-    title="Thực nghiệm đối chứng loại bỏ nhóm đặc trưng E3 (*: -title còn giữ tín hiệu gián tiếp qua nhóm group)",
+    title="Đối chứng loại bỏ nhóm đặc trưng (*: -title còn giữ tín hiệu qua group)",
     template="plotly_white",
-    legend=dict(orientation="h", yanchor="bottom", y=1.06, xanchor="left", x=0),
-    margin=dict(t=95, b=50, l=65, r=25),
+    legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+    margin=dict(t=75, b=85, l=65, r=25),
 )
-unified.render_plotly(fig, height=440)
+unified.render_plotly(fig, height=460)
 ```
 
-Từ bảng số liệu và biểu đồ `E3`, có thể rút ra ba kết luận thực nghiệm cùng hai lưu ý phương pháp luận quan trọng:
+Từ bảng số liệu và biểu đồ đối chứng, có thể rút ra ba kết luận thực nghiệm cùng hai lưu ý phương pháp luận quan trọng:
 
 1. **Vai trò bổ trợ rõ nét giữa định danh, tiêu đề và cặp tác giả – năm:**
    - Ở chế độ thường (`normal`), **`-id`** gây mức sụt giảm lớn nhất trên toàn tập (`0.999898` $\to$ `0.998706`, $\Delta = -0.001192$) do một số truy vấn nhãn tự động có tiêu đề BibTeX bị biến dạng hoặc thiếu ngữ cảnh nhưng vẫn còn giữ mã arXiv trong `url`/`doi`/`journal`. Trong khi đó, **`-title`** là biến thể duy nhất làm tụt điểm trên tập thủ công sạch (`1.000000` $\to$ `0.999211`).
    - Khi che đi toàn bộ mã arXiv (`masked`), nhóm **`-author`** (`0.996048`, giảm `0.000970` so với `full` che ID) và **`-year`** (`0.996345`, giảm `0.000673`) trở thành hai yếu tố gây suy giảm mạnh nhất, chứng tỏ thông tin đồng tác giả và độ lệch năm là tuyến phòng thủ thiết yếu giúp tách bạch các bài báo cùng chủ đề khi thiếu liên kết định danh trực tiếp.
-2. **Lưu ý phương pháp luận khi bỏ nhánh `-title`:** Trong cài đặt của thực nghiệm `E3`, việc loại bỏ một nhóm đặc trưng được thực hiện bằng cách gán giá trị `0.0` cho các cột thuộc nhóm đó trên ma trận đặc trưng đã trích xuất sẵn rồi huấn luyện lại mô hình. Do 5 đặc trưng của nhóm `group` (`title_rank_in_entry`, `gap_to_best`, `z_in_entry`, `mutual_best`, `n_candidates`) đã được tổng hợp từ trước dựa trên độ tương đồng tiêu đề $\max(\texttt{tfidf\_char\_cos}, \texttt{token\_set\_ratio})$, cấu hình **`-title` chỉ xóa bỏ trực tiếp 9 cột tiêu đề nhưng vẫn gián tiếp giữ lại thông tin thứ hạng tiêu đề nội mục qua nhóm `group`**. Vì vậy kết quả `0.999192` của `-title` phản ánh mức suy giảm khi mất độ đo tiêu đề chi tiết nhưng còn giữ thứ hạng tương đối trong bài, chứ chưa phải kịch bản loại bỏ thông tin tiêu đề ngay từ tầng nguyên thủy.
+2. **Lưu ý phương pháp luận khi bỏ nhánh `-title`:** Trong cài đặt của phép thử đối chứng, việc loại bỏ một nhóm đặc trưng được thực hiện bằng cách gán giá trị `0.0` cho các cột thuộc nhóm đó trên ma trận đặc trưng đã trích xuất sẵn rồi huấn luyện lại mô hình. Do 5 đặc trưng của nhóm `group` (`title_rank_in_entry`, `gap_to_best`, `z_in_entry`, `mutual_best`, `n_candidates`) đã được tổng hợp từ trước dựa trên độ tương đồng tiêu đề $\max(\texttt{tfidf\_char\_cos}, \texttt{token\_set\_ratio})$, cấu hình **`-title` chỉ xóa bỏ trực tiếp 9 cột tiêu đề nhưng vẫn gián tiếp giữ lại thông tin thứ hạng tiêu đề nội mục qua nhóm `group`**. Vì vậy kết quả `0.999192` của `-title` phản ánh mức suy giảm khi mất độ đo tiêu đề chi tiết nhưng còn giữ thứ hạng tương đối trong bài, chứ chưa phải kịch bản loại bỏ thông tin tiêu đề ngay từ tầng nguyên thủy.
 3. **Hiện tượng tái phân bổ trọng số ở `-id` và `-group` trong chế độ che ID:** Ở phép đánh giá `masked`, biến thể `-id` (`0.998706`) và `-group` (`0.998843`) đạt `MRR@5` cao hơn cấu hình `full` (`0.997018`). Nguyên nhân nằm ở cấu hình huấn luyện của `full` (`augment = False`): khi được phép dùng đủ `24` đặc trưng trong lúc huấn luyện, `full` đặt trọng số rất lớn vào `id_exact` (`+3.2443`), `entry_has_id` (`-0.8896`) và các biến cạnh tranh nội mục; do đó khi các cột `id` bị ép về `0` đột ngột ở lúc kiểm tra `masked`, mô hình chưa được tái cân chỉnh trọng số cho phần còn lại. Ngược lại, các mô hình đối chứng `-id` và `-group` được huấn luyện lại từ đầu trên không gian thiếu nhóm đặc trưng đó nên tự phân bổ lại toàn bộ trọng số vào các tín hiệu `title`, `author` và `year`.
 
 ---

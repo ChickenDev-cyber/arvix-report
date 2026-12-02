@@ -5,9 +5,6 @@ kernelspec:
 ---
 # 3.6 Giải phẫu lỗi & Hướng phát triển
 
-> **Người phụ trách:** Phúc Khang (`@khang1108`)  
-> **Reviewer:** Huy Hoàng (`huynhhuyhoang2006@gmail.com`)
-
 Trên toàn bộ `35,373` truy vấn có đích khớp trong tập dữ liệu đối sánh (`34,334` ở `train`, `511` ở `valid` và `528` ở `test`), mô hình cơ sở dựa thuần vào độ tương đồng từ vựng tiêu đề (`Baseline`) ghi nhận `905` ca không xếp được đích chuẩn ở hạng 1 (`2.56%`). Khi chuyển sang mô hình **`Logistic Regression (C = 0.1)`**, số ca lệch hạng 1 giảm xuống còn đúng **`6` truy vấn** (`0.017%`, đạt `MRR@5` toàn cục `0.999901`), trong đó tập kiểm định `valid` (`511/511`), tập kiểm thử `test` (`528/528`) và toàn bộ `1,880` truy vấn gán nhãn thủ công đều đạt `0` lỗi. Mục này đối chiếu phân bố hạng lỗi ở cấp độ toàn cục, kiểm toán từng trường hợp trong cả `6` ca bất đồng trên dữ liệu thực tế, và đề xuất ba hướng nâng cấp trực tiếp cho giai đoạn tiếp theo.
 
 ---

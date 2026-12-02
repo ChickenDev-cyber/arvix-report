@@ -5,9 +5,6 @@ kernelspec:
 ---
 # 3.1 Chuẩn bị & kiểm kê dữ liệu
 
-> **Người phụ trách:** Huỳnh Nhi (`@TrinhNhi3011`)  
-> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`)
-
 ```{code-cell} python
 :tags: [remove-cell]
 import sys
@@ -30,7 +27,7 @@ Mục này trình bày việc kiểm kê dữ liệu đầu vào từ Milestone 
 
 ## 1. Đầu vào và phạm vi
 
-Chương 3 dùng đầu ra của hai milestone trước, mỗi thành viên một bộ cho dải 5000 bài của mình:
+Chương 3 dùng đầu ra của hai milestone trước, mỗi thành viên một bộ cho dải 5,000 bài của mình:
 
 | Nguồn | Bảng | Vai trò trong Chương 3 |
 |---|---|---|

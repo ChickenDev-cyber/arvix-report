@@ -5,9 +5,6 @@ kernelspec:
 ---
 # 1.3 Metadata và lịch sử phiên bản
 
-> **Người phụ trách:** Huỳnh Nhi (`@TrinhNhi3011`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
 ```{code-cell} python
 :tags: [remove-cell]
 import sys

@@ -6,9 +6,6 @@ kernelspec:
 
 # 2.4 Đo lường Hiệu năng
 
-> **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Phúc Khang (`@khang1108`)
-
 Mục này trình bày kết quả đo lường hiệu năng thực tế của pipeline phân tích cú pháp (Milestone 2) trên **Google Colab CPU** (cho lượt chạy chính thức `25,000` bài) kết hợp phép đo đối chiếu 4 bộ tách câu trên **máy CPU cục bộ** để làm rõ cơ sở lựa chọn kiến trúc triển khai.
 
 Nội dung gồm hai phần:

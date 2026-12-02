@@ -5,9 +5,6 @@ kernelspec:
 ---
 # 1.7 Chất lượng dữ liệu và bảng dữ liệu
 
-> **Người phụ trách:** Huỳnh Nhi (`@TrinhNhi3011`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
 ```{code-cell} python
 :tags: [remove-cell]
 import sys
@@ -62,7 +59,7 @@ Luật này khắt khe hơn kiểm tra cấu trúc: một phiên bản không c�
 
 ### 1.3. Kết quả trên dữ liệu chốt 25,000 bài
 
-Mỗi thành viên có một lần chạy chính thức cho dải 5000 bài của mình. [](#tbl-1-7-validation) ghi lại kết quả hai lớp kiểm tra của từng người. Bốn lần chạy đạt kiểm tra cấu trúc và không có lỗi nào. Lần chạy của Khang có đúng một lỗi cấu trúc: dữ liệu được lưu đúng lúc chương trình đang cập nhật, nên một số thống kê chi tiết của Khang không có. Số liệu cấp bài của Khang trong báo cáo vẫn đầy đủ.
+Mỗi thành viên có một lần chạy chính thức cho dải 5,000 bài của mình. [](#tbl-1-7-validation) ghi lại kết quả hai lớp kiểm tra của từng người. Bốn lần chạy đạt kiểm tra cấu trúc và không có lỗi nào. Lần chạy của Khang có đúng một lỗi cấu trúc: dữ liệu được lưu đúng lúc chương trình đang cập nhật, nên một số thống kê chi tiết của Khang không có. Số liệu cấp bài của Khang trong báo cáo vẫn đầy đủ.
 
 Về độ đầy đủ, bốn lần chạy có ghi nhận (Huỳnh Nhi, Hoàng, Trọng, Khang) đều chưa đạt, còn lần chạy của Mẫn Nhi không ghi nhận kết quả này. Điều này đúng với luật ở mục 1.2: còn các phiên bản không có TeX và một số bài chưa đủ references, nên dữ liệu dùng được nhưng không phải bài nào cũng đủ cả ba bước.
 
@@ -137,10 +134,6 @@ Bảng `references` cuối cùng có 466,763 dòng từ 20,878 bài có ít nh�
 pd.read_csv(root / "data" / "unified" / "samples" / "references.csv", dtype={"arxiv_id": str, "ref_arxiv_id": str})
 ```
 
-## 4. Ghi chú về việc công bố dữ liệu
-
-Đề không cho phép nộp dữ liệu ở Milestone 1 và 2. Bảng `papers` và `references` được xuất thành Parquet trên Hugging Face ở bước cuối (mỗi thành viên một repo cá nhân, xem mục 3.3). Báo cáo này chỉ dùng số liệu tổng hợp và vài dòng ví dụ ở trên.
-
-## 5. Tài liệu tham khảo
+## 4. Tài liệu tham khảo
 
 - Semantic Scholar. *Academic Graph API*. https://api.semanticscholar.org/api-docs/graph

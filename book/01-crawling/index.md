@@ -1,8 +1,5 @@
 # Chương 1 — Milestone 1: Thu thập Dữ liệu (Crawling)
 
-> **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
 Chương 1 trình bày toàn bộ phương pháp, kiến trúc, kết quả thống kê và đo lường benchmark của hệ thống thu thập dữ liệu bài báo khoa học từ arXiv.
 
 ## Danh mục các tiểu mục

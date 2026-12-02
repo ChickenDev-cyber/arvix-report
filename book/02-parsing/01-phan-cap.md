@@ -5,11 +5,6 @@ kernelspec:
 ---
 # 2.1 Phân tích cú pháp phân cấp
 
-> **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
-> **Reviewer:** Phúc Khang (`@khang1108`) / Huy Hoàng (`@huynhhuyhoang2006@gmail.com`)
-
----
-
 ## 1. Mục tiêu và phạm vi
 
 Mục tiêu của bước phân tích cú pháp phân cấp là chuyển đổi kho mã nguồn LaTeX của từng phiên bản bài báo (đầu ra Milestone 1) thành một cấu trúc cây phân cấp có kiểm chứng. Quá trình này gồm hai công đoạn nối tiếp:
@@ -138,8 +133,6 @@ Trên toàn bộ **25,000 bài báo** (`40,896` phiên bản khai báo), công �
 | Tổng số cạnh cha–con (`hierarchy`) | **16,185,255** | Kết nối toàn bộ 11 loại nút `ElementKind` |
 | Tổng mục `bibtex` sau hợp nhất | **975,674** | Trên `19,204` bài có thư mục tham khảo |
 
-Riêng trên dải của **Mẫn Nhi** (`2501.12642` – `2501.17641`): `4,544` bài dựng được cây (`90.88%`), `456` bài rỗng, `7,592 / 8,251` phiên bản có cây (`92.01%`), `2,221,136` phần tử duy nhất (giảm `32.22%` từ `3,276,789`), `3,269,197` cạnh `hierarchy`, và `195,360` mục `bibtex` trên `3,819` bài.
-
 ```{code-cell} python
 :tags: [remove-input]
 import sys
@@ -165,9 +158,10 @@ edges = [m2["by_owner"][o]["hierarchy_edges"] for o in owners]
 fig = make_subplots(
     rows=1, cols=2,
     subplot_titles=(
-        f"Phân bố 11 loại nút elements ({m2['total_unique_elements']:,} nút)",
-        f"Số cạnh hierarchy & tỷ lệ phiên bản có cây ({m2['total_hierarchy_edges']:,} cạnh)",
+        f"11 loại nút elements ({m2['total_unique_elements']:,})",
+        f"Cạnh hierarchy ({m2['total_hierarchy_edges']:,})",
     ),
+    horizontal_spacing=0.12,
 )
 fig.add_trace(
     go.Bar(name="elements", x=k_labels, y=k_vals, marker_color="#2563eb", text=[f"{v:,}" for v in k_vals], textposition="outside"),
@@ -177,13 +171,14 @@ fig.add_trace(
     go.Bar(name="Cạnh hierarchy", x=owners, y=edges, marker_color="#0ea5e9", text=[f"{v/1e6:.2f}M" for v in edges], textposition="outside"),
     row=1, col=2,
 )
-fig.update_yaxes(type="log", title_text="Số lượng (thang log)", row=1, col=1)
-fig.update_yaxes(title_text="Số cạnh hierarchy", row=1, col=2)
+fig.update_yaxes(type="log", range=[4.0, 7.6], title_text="Số lượng (thang log)", row=1, col=1)
+fig.update_yaxes(title_text="Số cạnh hierarchy", range=[0, 3.9e6], row=1, col=2)
 fig.update_xaxes(tickangle=-25, row=1, col=1)
 fig.update_layout(
     title="Kết quả phân tích cú pháp phân cấp toàn nhóm (25,000 bài)",
     showlegend=False,
     template="plotly_white",
+    margin=dict(t=80, b=65, l=55, r=20),
 )
 unified.render_plotly(fig, height=420)
 ```

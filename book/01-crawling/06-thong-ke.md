@@ -6,9 +6,6 @@ kernelspec:
 
 # 1.6 Thống kê
 
-> **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`)
-
 Mục này tổng hợp các chỉ số thống kê của pipeline thu thập dữ liệu (Milestone 1) trên **25,000 bài báo** thuộc 5 phân dải của nhóm, gồm độ bao phủ, phân bố số phiên bản, mạng lưới trích dẫn và hiệu quả lọc mã nguồn TeX.
 
 ---

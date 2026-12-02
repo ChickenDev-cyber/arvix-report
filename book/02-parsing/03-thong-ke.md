@@ -6,9 +6,6 @@ kernelspec:
 
 # 2.3 Thống kê Phân tích Cú pháp (Parsing Statistics)
 
-> **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`)
-
 Mục này trình bày các chỉ số thống kê của công đoạn phân tích cú pháp mã nguồn TeX, dựng cây phân cấp tài liệu và hợp nhất thư mục BibTeX (Milestone 2) trên **25,000 bài báo** của 5 thành viên.
 
 ---

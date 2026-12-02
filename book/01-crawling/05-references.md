@@ -5,11 +5,6 @@ kernelspec:
 ---
 # 1.5 Thu thập tài liệu tham khảo
 
-> **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
----
-
 ## 1. Mục tiêu
 
 Công đoạn T4 thu thập danh sách tài liệu tham khảo của mỗi bài báo từ Semantic Scholar Graph API, giữ lại bản ghi gốc để đối soát, chuẩn hóa các trích dẫn có arXiv ID và bổ sung ngày nộp phiên bản đầu (`v1`) từ arXiv API.
@@ -85,14 +80,11 @@ Hệ thống lưu tiến độ tách biệt thành hai lớp:
 - **Checkpoint phân trang:** lưu các trang đã nhận, offset hiện tại và mốc trang kế tiếp theo từng bài báo. Khi khôi phục lượt chạy sau gián đoạn, hệ thống đọc lại các trang đã lưu và tiếp tục từ offset kế tiếp.
 - **Bộ nhớ đệm ngày nộp arXiv (`DateCache`):** lưu ngày nộp `v1` đã xác minh của từng arXiv ID để tái sử dụng giữa các bài trích dẫn cùng một tài liệu. Nếu dữ liệu checkpoint không khớp phạm vi hoặc sai định dạng, hệ thống báo lỗi rõ ràng thay vì bỏ qua mà không cảnh báo.
 
-## 7. Kết quả thực nghiệm toàn nhóm và riêng Mẫn Nhi
+## 7. Kết quả thực nghiệm toàn nhóm
 
-Trên toàn bộ **25,000 bài báo** ở bản chụp corpus cuối cùng (`m1_final_corpus.json`), nhóm thu thập được **466,763 trích dẫn arXiv phân biệt** trên **20,878 bài có trích dẫn** (`83.51%`), trong đó **465,709** mục đủ 4 trường metadata (`99.77%`).
+Trên toàn bộ **25,000 bài báo** ở bản chụp corpus cuối cùng, nhóm thu thập được **466,763 trích dẫn arXiv phân biệt** trên **20,878 bài có trích dẫn** (`83.51%`, trung bình `18.67` refs/bài trên toàn tập và `22.36` refs/bài trên tập có trích dẫn), trong đó **465,709** mục đủ 4 trường metadata (`99.77%`).
 
-Riêng trên dải của Mẫn Nhi (`2501.12642` – `2501.17641`):
-- Số bài có trích dẫn arXiv trong corpus cuối: **3,538 / 5,000** (`70.76%`).
-- Tổng số arXiv references phân biệt trong corpus cuối: **78,635** (trung bình `15.75` refs/bài tính trên `4,994` bài truy vấn đầy đủ; `15.73` refs/bài tính trên toàn bộ `5,000` bài), đạt **100.00%** (`78,635 / 78,635`) đủ siêu dữ liệu ngày nộp `v1`.
-- Trong nhật ký đợt chạy `S2-Batch` (`m1_batch_summary.json`): `3,545` bài `success` và `1,450` bài `empty` (tổng `4,995` bài hoàn tất truy vấn = `99.90%`, tương ứng `78,771` mục arXiv ở bản chụp trung gian trước khi chốt Parquet).
+Trong nhật ký đợt chạy `S2-Batch` toàn nhóm, công đoạn T4 ghi nhận `20,860` lượt `success`, `4,040` lượt `empty`, `167` lượt `partial`, `187` lượt `failed` và `80` lượt `not_found`.
 
 ## 8. Biểu đồ tương tác từ dữ liệu thật
 
@@ -116,27 +108,33 @@ owners = ["huynh-nhi", "man-nhi", "hoang", "trong", "khang"]
 refs_arxiv = [m1["by_owner"][o]["arxiv_references"] for o in owners]
 refs_complete = [m1["by_owner"][o]["ref_metadata_complete"] for o in owners]
 
-mn_steps = m1_batch["by_owner"]["man-nhi"]["steps"]
-mn_labels = ["success", "empty", "partial", "failed", "not_found"]
-mn_vals = [mn_steps.get(f"references|{k}", 0) for k in mn_labels]
+status_labels = ["success", "empty", "partial", "failed", "not_found"]
+status_vals = [
+    sum(m1_batch["by_owner"][o]["steps"].get(f"references|{k}", 0) for o in owners)
+    for k in status_labels
+]
 
 fig = make_subplots(
     rows=1, cols=2,
     subplot_titles=(
-        f"arXiv references toàn nhóm ({m1['total_arxiv_references']:,})",
-        "Trạng thái References của Mẫn Nhi (S2-Batch)",
+        f"arXiv refs toàn nhóm ({m1['total_arxiv_references']:,})",
+        "Trạng thái toàn nhóm (S2-Batch)",
     ),
+    horizontal_spacing=0.10,
 )
 fig.add_trace(go.Bar(name="Tổng arXiv refs", x=owners, y=refs_arxiv, marker_color="#0ea5e9"), row=1, col=1)
 fig.add_trace(go.Bar(name="Đủ metadata v1", x=owners, y=refs_complete, marker_color="#16a34a"), row=1, col=1)
 fig.add_trace(
-    go.Bar(name="man-nhi", x=mn_labels, y=mn_vals, marker_color=["#16a34a", "#64748b", "#f59e0b", "#ef4444", "#dc2626"], text=[f"{v:,}" for v in mn_vals], textposition="outside"),
+    go.Bar(name="Toàn nhóm", x=status_labels, y=status_vals, marker_color=["#16a34a", "#64748b", "#f59e0b", "#ef4444", "#dc2626"], text=[f"{v:,}" for v in status_vals], textposition="outside", showlegend=False),
     row=1, col=2,
 )
+fig.update_yaxes(range=[0, 24500], row=1, col=2)
 fig.update_layout(
     title="Kết quả thu thập References & độ phủ metadata arXiv v1",
     barmode="group",
     template="plotly_white",
+    legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+    margin=dict(t=80, b=85, l=50, r=20),
 )
-unified.render_plotly(fig, height=390)
+unified.render_plotly(fig, height=420)
 ```

@@ -6,12 +6,9 @@ kernelspec:
 
 # 1.8 Benchmark (Colab CPU)
 
-> **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Huỳnh Nhi (`@TrinhNhi3011`)
-
 Mục này trình bày kết quả đo lường thời gian thực thi (wall time) và mức tiêu thụ tài nguyên phần cứng (CPU, RAM, dung lượng đĩa) của pipeline thu thập dữ liệu (Milestone 1) trên **Google Colab CPU runtime**.
 
-Nội dung chính đối chiếu thời gian chạy và mức dùng tài nguyên giữa **mốc 06/11** và **đợt chạy theo lô S2-Batch**.
+Nội dung chính đối chiếu thời gian chạy và mức dùng tài nguyên giữa **lần chạy 1** (truy vấn đơn lẻ) và **đợt chạy theo lô S2-Batch**.
 
 ---
 
@@ -31,9 +28,9 @@ Toàn bộ các phiên chạy đều thực hiện trên máy ảo Google Colab 
 
 ---
 
-## 2. So sánh hiệu năng: Mốc 06/11 vs Đợt S2-Batch
+## 2. So sánh hiệu năng: Lần chạy 1 vs Đợt S2-Batch
 
-Ở mốc ban đầu (06/11), việc truy vấn trích dẫn qua Semantic Scholar Graph API gửi từng request GET riêng lẻ dễ gặp giới hạn tần suất (HTTP 429), khiến thời gian chạy mỗi phân dải kéo dài từ **26.02h đến 35.48h** qua `167` phiên.
+Ở **lần chạy 1**, việc truy vấn trích dẫn qua Semantic Scholar Graph API gửi từng request GET riêng lẻ dễ gặp giới hạn tần suất (HTTP 429), khiến thời gian chạy mỗi phân dải kéo dài từ **26.02h đến 35.48h** qua `167` phiên.
 
 Ở đợt chạy **S2-Batch**, nhóm điều chỉnh luồng xử lý theo 3 hướng:
 1. Gom truy vấn Semantic Scholar thành các mẻ POST batch (tối đa `100` bài/lô theo cấu hình chạy thực tế của nhóm).
@@ -44,7 +41,7 @@ Nhờ đó, thời gian chạy mỗi dải giảm xuống còn **16.57h – 22.7
 
 ### A. Bảng đối chiếu chi tiết theo thành viên
 
-| Thành viên | Phiên chạy (06/11 $\to$ Batch) | Wall Time 06/11 (h) | Wall Time S2-Batch (h) | Giảm thời gian | Tăng tốc (Speedup) | Số request HTTP Audit (Batch) | Số bài hoàn thành (Batch) |
+| Thành viên | Phiên chạy (Lần 1 $\to$ Batch) | Wall Time Lần 1 (h) | Wall Time S2-Batch (h) | Giảm thời gian | Tăng tốc (Speedup) | Số request HTTP Audit (Batch) | Số bài hoàn thành (Batch) |
 |:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
 | **Huỳnh Nhi** (`huynh-nhi`) | 35 $\to$ 14 phiên | 35.48 h | **18.55 h** | **-47.72%** | **1.91x** | 14,470 calls | 4,964 (99.28%) |
 | **Mẫn Nhi** (`man-nhi`) | 39 $\to$ 51 phiên | 34.09 h | **20.71 h** | **-39.24%** | **1.65x** | 14,950 calls | 4,951 (99.02%) |
@@ -53,7 +50,7 @@ Nhờ đó, thời gian chạy mỗi dải giảm xuống còn **16.57h – 22.7
 | **Phúc Khang** (`khang`) | 27 $\to$ 44 phiên | 26.02 h | **16.57 h** | **-36.31%** | **1.57x** | 15,109 calls | 4,938 (98.76%) |
 | **TOÀN NHÓM** | **167 $\to$ 148 phiên** | **26.02h – 35.48h** | **16.57h – 22.77h** | **-31.69% đến -47.72%** | **1.46x – 1.91x** | **74,323 calls** | **24,732 (98.93%)** |
 
-*(Ghi chú: Số liệu HTTP Audit phản ánh toàn bộ các cuộc gọi mạng ghi nhận trong đợt chạy S2-Batch, bao gồm mã HTTP 200, 429 và các lần thử lại có kiểm soát.)*
+*(Ghi chú: Số liệu HTTP Audit ghi nhận trong đợt chạy S2-Batch, bao gồm mã HTTP 200, 429 và các lần thử lại có kiểm soát.)*
 
 ---
 
@@ -92,7 +89,7 @@ for o in owners:
 
 fig_bench = go.Figure(data=[
     go.Bar(
-        name="Mốc 06/11",
+        name="Lần chạy 1",
         x=names,
         y=nov06_hours,
         text=[f"{h}h" for h in nov06_hours],
@@ -111,7 +108,7 @@ fig_bench = go.Figure(data=[
 
 fig_bench.update_layout(
     barmode="group",
-    title="<b>Đối chiếu thời gian thực thi (Wall Hours) giữa Mốc 06/11 và Đợt S2-Batch</b>",
+    title="<b>Đối chiếu thời gian thực thi (Wall Hours) giữa Lần chạy 1 và Đợt S2-Batch</b>",
     xaxis_title="Thành viên phụ trách",
     yaxis_title="Thời gian thực thi (Giờ)",
     template="plotly_white",
@@ -127,13 +124,13 @@ unified.render_plotly(fig_bench, height=420)
 
 ## 4. Mức tiêu thụ tài nguyên phần cứng
 
-Số liệu RAM và dung lượng đĩa dưới đây tách biệt theo hai giai đoạn đo (mốc cơ sở 06/11 và phiên chạy cuối của đợt S2-Batch):
+Số liệu RAM và dung lượng đĩa dưới đây tách biệt theo hai giai đoạn đo (lần chạy 1 và phiên chạy cuối của đợt S2-Batch):
 
 1. **Bộ nhớ RAM (`RSS`):**
-   - **Mốc 06/11:** RAM đỉnh dao động từ **195.15 MiB** (Hoàng) đến **1,077.38 MiB** (Mẫn Nhi) tùy theo kích thước và độ phức tạp gói `.tar.gz` xử lý trong phiên, chiếm tối đa **8.3%** trong tổng `12.67 GiB` RAM của Colab (`1,129,717,760 / 13,605,818,368` bytes). RAM trung bình theo thời gian ổn định ở mức **93.49 MiB – 144.16 MiB**, không có hiện tượng rò rỉ bộ nhớ qua nhiều giờ chạy liên tục.
+   - **Lần chạy 1:** RAM đỉnh dao động từ **195.15 MiB** (Hoàng) đến **1,077.38 MiB** (Mẫn Nhi) tùy theo kích thước và độ phức tạp gói `.tar.gz` xử lý trong phiên, chiếm tối đa **8.3%** trong tổng `12.67 GiB` RAM của Colab (`1,129,717,760 / 13,605,818,368` bytes). RAM trung bình theo thời gian ổn định ở mức **93.49 MiB – 144.16 MiB**, không có hiện tượng rò rỉ bộ nhớ qua nhiều giờ chạy liên tục.
    - **Đợt S2-Batch (phiên cuối mỗi dải):** RAM đỉnh dao động từ **547.72 MiB** (Phúc Khang) đến **4,487.20 MiB** (Mẫn Nhi, ~**34.6%**) và **5,183.06 MiB** (Minh Trọng, ~**39.9%** tổng RAM Colab `12.67 GiB`), không xảy ra tràn bộ nhớ (OOM) trong các phiên đo.
 2. **Dung lượng đĩa cứng:**
-   - **Mốc 06/11:** Mỗi phân dải `5,000` bài tạo từ **1.34 GiB** đến **3.11 GiB** dữ liệu sạch; dung lượng đĩa đỉnh tối đa đạt **3.20 GiB**.
+   - **Lần chạy 1:** Mỗi phân dải `5,000` bài tạo từ **1.34 GiB** đến **3.11 GiB** dữ liệu sạch; dung lượng đĩa đỉnh tối đa đạt **3.20 GiB**.
    - **Đợt S2-Batch (phiên cuối mỗi dải):** Dung lượng đĩa đỉnh từ **2.53 GiB** đến **3.99 GiB**, nằm trong hạn mức `107.7 GiB` SSD của Colab runtime.
 3. **Kiểm soát giới hạn tần suất API (HTTP Audit):**
    - Toàn nhóm ghi nhận **74,323 request HTTP** trong đợt chạy S2-Batch. Các phản hồi HTTP 429 vẫn xuất hiện trong quá trình gọi API (ví dụ phân dải Huỳnh Nhi có `90` lần `POST 429` so với `54` lần `POST 200` tới Semantic Scholar) và được thử lại bằng cơ chế **exponential backoff** (tôn trọng header `Retry-After`) để tiếp tục chạy mà không bị chặn IP.

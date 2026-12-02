@@ -5,9 +5,6 @@ kernelspec:
 ---
 # 2.2 Chuẩn hóa và khử trùng lặp
 
-> **Người phụ trách:** Phúc Khang (`@khang1108`)  
-> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`), Huy Hoàng (`huynhhuyhoang2006@gmail.com`)
-
 Theo kiến trúc đảo thứ tự đã trình bày ở [mục giới thiệu Chương 2](index.md) và [mục 2.1](01-phan-cap.md), dữ liệu thư mục tham khảo từ `.bib`, `\bibitem` và khối AMSRefs đã được trích xuất và hợp nhất ở Mức 1 thành `975,674` dòng `bibtex` trên `19,204` bài báo, đồng thời toàn bộ khóa `\cite{...}` trong mã nguồn LaTeX đã được viết lại về khóa đại diện thống nhất trước khi dựng cây. Nhờ tiền điều kiện này, công đoạn chuẩn hóa và khử trùng lặp Mức 2 tập trung xử lý nội dung từng nút trên cây phân cấp phiên bản qua ba bước nối tiếp: (1) làm sạch lệnh dàn trang một lượt quét và quy chuẩn hóa cú pháp công thức toán, (2) tách câu theo lát cắt bù trừ thông qua hình chiếu bảo toàn độ dài $M[i]$, và (3) khử trùng lặp toàn văn xuyên phiên bản, đưa `16,223,222` lượt phần tử thô xuống còn `11,098,189` phần tử độc bản (giảm `31.59%`).
 
 ---
@@ -146,8 +143,8 @@ fig = make_subplots(
     rows=1,
     cols=2,
     subplot_titles=(
-        "Chất lượng trên 11 bài chẩn đoán (1,574 khối)",
-        "Độ trễ trên 11 bài (thang log) & ngoại suy 40k phiên bản",
+        "Chất lượng trên 11 bài (1,574 khối)",
+        "Độ trễ 11 bài (log) & ngoại suy 40k bản",
     ),
     horizontal_spacing=0.12,
 )
@@ -224,12 +221,12 @@ fig.update_yaxes(title_text="Tỷ lệ đạt (%)", range=[0, 122], row=1, col=1
 fig.update_yaxes(title_text="Thời gian (giây)", type="log", range=[-0.4, 3.1], row=1, col=2)
 fig.update_layout(
     barmode="group",
-    title="Đối sánh 4 bộ tách câu: độ tuân thủ hợp đồng, ca chẩn đoán và chi phí CPU",
+    title="Đối sánh 4 bộ tách câu: chất lượng chẩn đoán & chi phí CPU",
     template="plotly_white",
-    legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0),
-    margin=dict(t=95, b=45, l=55, r=25),
+    legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="center", x=0.5),
+    margin=dict(t=85, b=85, l=55, r=25),
 )
-unified.render_plotly(fig, height=440)
+unified.render_plotly(fig, height=460)
 ```
 
 ### 3.2. Lý giải quyết định chốt `rule` cho sản xuất 25,000 bài
@@ -237,7 +234,7 @@ unified.render_plotly(fig, height=440)
 Dù `spaCy` đạt điểm cao hơn trên `12` ca chẩn đoán viết tắt, nhóm thống nhất lựa chọn bộ tách câu **`rule`** để triển khai toàn bộ `25,000` bài báo trên Google Colab (`2` vCPU) dựa trên bốn đánh đổi kỹ thuật đã được kiểm chứng:
 
 1. **Bảo toàn hợp đồng ranh giới `40/40` (`100.0%`):** Bộ `rule` không bị hiện tượng gộp nhầm câu khi vùng toán hoặc danh sách trích dẫn dài được che bằng `'x'`, giữ nguyên cấu trúc câu độc lập phục vụ truy xuất và khử trùng lặp phía sau.
-2. **Thông lượng và bộ nhớ phù hợp Colab CPU:** Khi chạy toàn bộ chu trình Milestone 2 trên `5` phân dải (`5,000` bài/thành viên), `rule` hoàn thành mỗi dải trong **`1.06–1.72` giờ** (`3,807.28s–6,203.72s`; riêng dải của Phúc Khang chạy hết `1.50` giờ = `5,416.48s`, trung bình `1.08s`/bài) với RAM đỉnh toàn nhóm ổn định trong ngưỡng **`674.16–701.77 MiB`** (dải Phúc Khang đạt đỉnh `689.44 MiB` và trung bình `130.04 MiB`).
+2. **Thông lượng và bộ nhớ phù hợp Colab CPU:** Khi chạy toàn bộ chu trình Milestone 2 trên `5` phân dải (`5,000` bài/thành viên), `rule` hoàn thành mỗi dải trong **`1.06–1.72` giờ** (`3,807.28s–6,203.72s`, trung bình toàn nhóm **`1.09s`/bài**) với RAM đỉnh toàn nhóm ổn định trong ngưỡng **`674.16–701.77 MiB`** (RAM trung bình `130.04–200.72 MiB`).
 3. **Không phụ thuộc tải mô hình ngoài:** Tránh được rủi ro lỗi tải gói trọng số hoặc xung đột phiên bản nhị phân `ONNX` / mô hình ngôn ngữ khi khởi tạo máy ảo Colab tạm thời.
 4. **Tính tất định lặp lại cho cơ chế khôi phục tiến độ:** Đầu ra của `rule` trùng khớp từng bit qua mọi phiên bản Python và môi trường thực thi, đáp ứng điều kiện đối chiếu mã băm `SHA-256` từng bài báo khi ngắt và chạy tiếp quy trình kiểm định.
 
@@ -325,8 +322,8 @@ fig = make_subplots(
     rows=1,
     cols=2,
     subplot_titles=(
-        f"Nén khử trùng lặp theo thành viên (toàn nhóm -{m2['dedup_reduction_rate']*100:.2f}%)",
-        f"11 loại nút trong {total_uniq:,} phần tử độc bản",
+        f"Khử trùng lặp theo thành viên (-{m2['dedup_reduction_rate']*100:.2f}%)",
+        f"11 loại nút ({total_uniq:,} phần tử)",
     ),
     horizontal_spacing=0.16,
 )
@@ -381,12 +378,12 @@ fig.update_yaxes(title_text="Số phần tử (triệu)", range=[0, 4.1], row=1,
 fig.update_xaxes(title_text="Số phần tử độc bản (thang log)", type="log", range=[4.3, 7.9], row=1, col=2)
 fig.update_layout(
     barmode="group",
-    title="Hiệu quả khử trùng lặp Mức 2 & cấu trúc bảng elements (vàng: nhóm chứa ngoại lệ không gộp)",
+    title="Hiệu quả khử trùng lặp Mức 2 & cấu trúc bảng elements",
     template="plotly_white",
-    legend=dict(orientation="h", yanchor="bottom", y=1.08, xanchor="left", x=0),
-    margin=dict(t=95, b=45, l=55, r=35),
+    legend=dict(orientation="h", yanchor="top", y=-0.20, xanchor="center", x=0.5),
+    margin=dict(t=85, b=90, l=55, r=35),
 )
-unified.render_plotly(fig, height=450)
+unified.render_plotly(fig, height=470)
 ```
 
 ---

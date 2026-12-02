@@ -6,9 +6,6 @@ kernelspec:
 
 # 3.5 Đánh giá MRR@5 & Kiểm định Toàn vẹn
 
-> **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Mẫn Nhi (`@NhiNgo49`)
-
 Mục này trình bày phương pháp đánh giá mô hình đối sánh trích dẫn (Milestone 3) bằng chỉ số **Mean Reciprocal Rank tại ngưỡng cắt 5 (`MRR@5`)**, đối chiếu kết quả giữa mô hình cơ sở (Baseline) và `LogisticRegression (C=0.1)`, đo chi phí CPU/RAM, cùng kết quả kiểm tra toàn vẹn dữ liệu trước khi xuất bản.
 
 ---

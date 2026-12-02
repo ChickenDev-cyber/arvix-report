@@ -1,10 +1,5 @@
 # 1.9 Hạn chế và cơ chế khôi phục tiến độ
 
-> **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
----
-
 ## 1. Hạn chế của nguồn dữ liệu và quá trình thu thập
 
 1. **Phụ thuộc dịch vụ bên ngoài.** Discovery và ngày nộp `v1` phụ thuộc arXiv Atom API; metadata phụ thuộc OAI-PMH; references phụ thuộc Semantic Scholar. Lỗi mạng, `HTTP 429`, lỗi máy chủ hoặc phản hồi không đúng cấu trúc có thể làm một tác vụ chuyển sang `partial` hoặc `failed`.
@@ -12,7 +7,7 @@
 3. **Siêu dữ liệu đa nguồn có thể bị thiếu.** Ở T2 (Mục 1.3), `6 / 25,000` bài thiếu trường bắt buộc (`24,994 / 25,000` bài đầy đủ) và các chuỗi `<authors>` chứa `et al.` hoặc ngoặc không cân bị để trống thay vì suy đoán. Ở T4 (Mục 1.5), ngày nộp `v1` của một trích dẫn chỉ được bổ sung khi arXiv API trả về đúng ID với trường `published` hợp lệ (`465,709 / 466,763` mục đạt đủ 4 trường = `99.77%`).
 4. **Hạn chế nguồn TeX/BibTeX (Mục 1.4).** Trong `40,896` phiên bản khai báo, có `2,751` phiên bản (`6.73%`) không có nguồn TeX (PDF-only, DOCX hoặc gói không chứa `.tex`) và `182` phiên bản (`0.45%`) chưa tải/giải nén thành công; mỗi gói nguồn bị giới hạn `200 MiB` khi tải và `1 GiB` sau giải nén. Ngoài ra, quy tắc chỉ giữ `.tex` và `.bib` làm mất tệp `.bbl`, khiến **`3,182` bài báo** chỉ có `.bbl` không còn thư mục tham khảo cho Milestone 2–3.
 5. **Chi phí dò tìm và giới hạn phân trang API.** Discovery (Mục 1.2) phải quét tuyến tính tới `99999` với hai dải xuyên ranh giới tháng (`trong`: `83,142` ID; `khang`: `80,870` ID), đồng thời tách truy vấn đơn lẻ khi gặp phản hồi Atom thiếu phân trang hoặc lỗi payload đối với các ID chưa xác định được trạng thái. Ở T4, chế độ đơn lẻ giới hạn tối đa `50` trang mới mỗi lượt trong khi bộ lập lịch S2 vẫn chịu ràng buộc tốc độ và cửa sổ trượt.
-6. **Phân mảnh phiên chạy Colab và trạng thái kiểm định (Mục 1.7–1.8).** Do giới hạn thời lượng phiên Google Colab và nhịp chờ API, nhóm cần `167` phiên ở mốc `06/11` và `148` phiên ở đợt `S2-Batch` (từ `11` đến `51` phiên/thành viên). Trên bộ dữ liệu chốt, `268 / 25,000` bài chưa hoàn tất theo chuẩn nghiệm thu; kiểm tra `quality_valid` chưa đạt trên 4 thành viên có ghi nhận (và chưa ghi nhận ở `man-nhi`) do tồn tại bài PDF-only/thiếu references; riêng gói bàn giao của `khang` có `1` cảnh báo cấu trúc ở trạng thái điểm phục hồi khi xuất bản.
+6. **Phân mảnh phiên chạy Colab và trạng thái kiểm định (Mục 1.7–1.8).** Do giới hạn thời lượng phiên Google Colab và nhịp chờ API, nhóm cần `167` phiên ở **lần chạy 1** và `148` phiên ở đợt `S2-Batch` (từ `11` đến `51` phiên/thành viên). Trên bộ dữ liệu chốt, `268 / 25,000` bài chưa hoàn tất theo chuẩn nghiệm thu; kiểm tra độ đầy đủ chưa đạt trên 4 thành viên có ghi nhận (và chưa ghi nhận ở `man-nhi`) do tồn tại bài PDF-only/thiếu references; riêng gói bàn giao của `khang` có `1` cảnh báo cấu trúc ở trạng thái điểm phục hồi khi xuất bản.
 
 ## 2. Cơ chế phục hồi
 
@@ -30,5 +25,4 @@ Hệ thống quản lý trạng thái từng tác vụ bằng cơ sở dữ li�
 ## 4. Tình trạng xác nhận trên dữ liệu thật (25,000 bài)
 
 Trên bộ dữ liệu Milestone 1 cuối cùng của nhóm:
-- **Toàn nhóm (`25,000` bài):** Discovery hoàn tất `179,012` ứng viên $\rightarrow$ `25,000` bài; `40,896` phiên bản khai báo (`37,963` phiên bản tải được TeX, `2,751` không có TeX, `182` chưa xử lý được); `466,763` arXiv references (`99.77%` đủ metadata).
-- **Riêng dải Mẫn Nhi (`man-nhi`):** `5,000 / 5,000` bài Discovery; `4,951 / 5,000` bài đã xử lý xong theo chuẩn nghiệm thu (`99.02%`, tính cả các phiên bản PDF-only/không có TeX; số bài có đủ nguồn TeX cho mọi phiên bản là `4,467 / 5,000` = `89.34%`); `4,995` bài hoàn tất truy vấn References trong đợt `S2-Batch` (`4,994` bài và `78,635` arXiv refs ở bản chụp corpus cuối cùng với `100.00%` đủ metadata).
+- **Toàn nhóm (`25,000` bài):** Discovery hoàn tất `179,012` ứng viên $\rightarrow$ `25,000` bài; hoàn thành xử lý theo chuẩn nghiệm thu **`24,732 / 25,000` bài (`98.93%`)**; thu được `40,896` phiên bản khai báo (`37,963` phiên bản tải được TeX, `2,751` không có TeX, `182` chưa xử lý được) và `466,763` arXiv references (`99.77%` đủ metadata).

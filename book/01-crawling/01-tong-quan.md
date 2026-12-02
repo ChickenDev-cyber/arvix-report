@@ -5,11 +5,6 @@ kernelspec:
 ---
 # 1.1 Tổng quan và kiến trúc pipeline
 
-> **Người phụ trách:** Mẫn Nhi (`@NhiNgo49`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
----
-
 ## 1. Mục tiêu
 
 Milestone 1 xây dựng pipeline thu thập thông tin bài báo arXiv và các dữ liệu liên quan. Theo cấu trúc mã nguồn hiện tại, pipeline gồm bốn công đoạn nghiệp vụ và một lớp điều phối:
@@ -89,7 +84,7 @@ Bảng dưới đây tổng hợp kết quả từ bộ dữ liệu Parquet cu�
 | `trong` | `2504.17523` – `2505.00665` | 5,000 | 8,060 | 819 (16.38%) | 4,325 (86.50%) | 91,814 | 91,750 (99.93%) |
 | **Toàn nhóm** | **5 dải** | **25,000** | **40,896** | **4,284 (17.14%)** | **20,878 (83.51%)** | **466,763** | **465,709 (99.77%)** |
 
-*(Lưu ý nguồn dữ liệu: bảng trên và biểu đồ bên trái đọc từ bản chụp corpus Parquet cuối cùng `m1_final_corpus.json`; biểu đồ bên phải và mục 6.1 đọc từ nhật ký đợt chạy `S2-Batch` `m1_batch_summary.json`, vốn ghi nhận `41,002` phiên bản khai báo và `466,881` trích dẫn arXiv trước khi hợp nhất kho Parquet xuất bản.)*
+*(Lưu ý nguồn dữ liệu: bảng trên và biểu đồ bên trái lấy từ dữ liệu corpus Parquet cuối cùng; biểu đồ bên phải và mục 6.1 lấy từ nhật ký đợt chạy `S2-Batch`, vốn ghi nhận `41,002` phiên bản khai báo và `466,881` trích dẫn arXiv trước khi hợp nhất kho Parquet xuất bản.)*
 
 ```{code-cell} python
 :tags: [remove-input]
@@ -114,7 +109,8 @@ wall_hours = [m1_batch["by_owner"][o]["active_wall_hours"] for o in owners]
 
 fig = make_subplots(
     rows=1, cols=2,
-    subplot_titles=("Phiên bản khai báo & arXiv references", "Thời gian chạy S2-Batch (giờ)"),
+    subplot_titles=("Phiên bản & arXiv refs", "Thời gian S2-Batch (giờ)"),
+    horizontal_spacing=0.10,
 )
 fig.add_trace(go.Bar(name="Phiên bản khai báo", x=owners, y=versions, marker_color="#0ea5e9"), row=1, col=1)
 fig.add_trace(go.Bar(name="arXiv references", x=owners, y=refs_total, marker_color="#2563eb"), row=1, col=1)
@@ -122,17 +118,20 @@ fig.add_trace(
     go.Bar(name="Active wall (h)", x=owners, y=wall_hours, marker_color="#10b981", text=[f"{h:.2f}h" for h in wall_hours], textposition="outside"),
     row=1, col=2,
 )
+fig.update_yaxes(range=[0, 27], row=1, col=2)
 fig.update_layout(
     title="Tổng hợp kết quả Milestone 1 toàn nhóm (25,000 bài báo)",
     barmode="group",
     template="plotly_white",
+    legend=dict(orientation="h", yanchor="top", y=-0.22, xanchor="center", x=0.5),
+    margin=dict(t=80, b=85, l=50, r=20),
 )
-unified.render_plotly(fig, height=380)
+unified.render_plotly(fig, height=420)
 ```
 
 ### 6.1. Kết quả đợt chạy cải tiến truy vấn theo lô (`S2-Batch`)
 
-Trên đợt chạy chuẩn hóa toàn nhóm sử dụng truy vấn theo lô tới Semantic Scholar (`m1_batch_summary.json`):
+Trên đợt chạy chuẩn hóa toàn nhóm sử dụng truy vấn theo lô tới Semantic Scholar:
 - **Thời gian thực thi hoạt động:** `16.57` – `22.77` giờ/thành viên (giảm `31.69%` – `47.72%` so với mốc `26.02` – `35.48` giờ ban đầu).
 - **Tổng lượt gọi HTTP được ghi nhận:** `74,323` lượt trên toàn nhóm (`14,470` – `15,109` lượt/người).
-- **Tỷ lệ bài đã xử lý xong theo chuẩn nghiệm thu:** `24,732 / 25,000` bài (`98.93%`), trong đó dải của Mẫn Nhi đạt `4,951 / 5,000` (`99.02%`) trong `20.71` giờ.
+- **Tỷ lệ bài đã xử lý xong theo chuẩn nghiệm thu:** `24,732 / 25,000` bài (`98.93%`, dao động `98.76%` – `99.28%` giữa 5 phân dải).

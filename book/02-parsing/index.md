@@ -5,9 +5,6 @@ kernelspec:
 ---
 # Chương 2. Milestone 2: Phân tích cú pháp phân cấp (Parsing)
 
-> **Người phụ trách:** Huỳnh Nhi (`@TrinhNhi3011`)  
-> **Reviewer:** Hoàng (`huynhhuyhoang2006@gmail.com`)
-
 ```{code-cell} python
 :tags: [remove-cell]
 import sys
@@ -111,4 +108,3 @@ Ba bảng theo đề, mô tả chi tiết ở mục 2.5, tổng dung lượng Pa
 | [2.4 Benchmark](04-benchmark.md) | Thời gian chạy toàn bộ, thời gian trung bình mỗi bài, RAM tối đa trên Colab CPU |
 | [2.5 Bảng dữ liệu](05-bang-du-lieu.md) | Cột, kiểu và quan hệ của ba bảng `elements`, `hierarchy`, `bibtex`, kèm 12 dòng mẫu thật |
 
-Người chỉ cần biết dạng dữ liệu đầu ra có thể đọc thẳng mục 2.5.

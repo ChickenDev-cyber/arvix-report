@@ -7,7 +7,7 @@ kernelspec:
 # 2.4 Đo lường Hiệu năng
 
 > **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`), Phúc Khang (`@khang1108`)
+> **Reviewer:** Phúc Khang (`@khang1108`)
 
 Mục này trình bày kết quả đo lường hiệu năng thực tế của pipeline phân tích cú pháp (Milestone 2) trên **Google Colab CPU** (cho lượt chạy chính thức `25,000` bài) kết hợp phép đo đối chiếu 4 bộ tách câu trên **máy CPU cục bộ** để làm rõ cơ sở lựa chọn kiến trúc triển khai.
 
@@ -21,7 +21,7 @@ Nội dung gồm hai phần:
 
 Toàn bộ lượt chạy chính thức trên `25,000` bài báo của 5 thành viên ở Mục 2 và Mục 3 được thực thi trực tiếp trên máy ảo Google Colab CPU tiêu chuẩn:
 
-| Tiêu chí | Cấu hình máy ảo Google Colab tiêu chuẩn |
+| Tiêu chí | Cấu hình máy ảo Google Colab |
 |:---|:---|
 | **Bộ vi xử lý** | Intel(R) Xeon(R) CPU @ 2.20GHz — **2 vCPU** |
 | **Dung lượng RAM hệ thống** | **12.67 GiB** (`13,605,818,368` bytes) |
@@ -94,9 +94,9 @@ fig_m2_bench = go.Figure(data=[
 ])
 
 fig_m2_bench.update_layout(
-    title="<b>Thời gian chạy thực tế Milestone 2 trên Colab 2 vCPU theo từng phân dải (backend: rule)</b>",
-    xaxis_title="Thành viên phụ trách (Owner)",
-    yaxis_title="Thời gian thực thi liên tục (Giờ)",
+    title="<b>Thời gian chạy thực tế Milestone 2 trên Colab 2 vCPU theo từng phân dải (bộ tách câu rule)</b>",
+    xaxis_title="Thành viên phụ trách",
+    yaxis_title="Thời gian thực thi (Giờ)",
     yaxis=dict(range=[0, 2.2]),
     template="plotly_white",
     height=400
@@ -152,9 +152,9 @@ fig_diag = go.Figure(data=[
 
 fig_diag.update_layout(
     barmode="group",
-    title="<b>Đánh giá chất lượng 4 bộ tách câu trên tập chẩn đoán TeX (Diagnostic Benchmark)</b>",
-    xaxis_title="Bộ tách câu (Tokenizer)",
-    yaxis_title="Tỷ lệ hoàn thành (%)",
+    title="<b>Đánh giá 4 bộ tách câu trên tập chẩn đoán TeX 11 bài</b>",
+    xaxis_title="Bộ tách câu",
+    yaxis_title="Tỷ lệ đạt (%)",
     yaxis=dict(range=[0, 115]),
     template="plotly_white",
     height=400,

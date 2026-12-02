@@ -7,24 +7,24 @@ kernelspec:
 # 2.3 Thống kê Phân tích Cú pháp (Parsing Statistics)
 
 > **Người phụ trách:** Hoàng (`huynhhuyhoang2006@gmail.com`)  
-> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`), Mẫn Nhi (`@NhiNgo49`)
+> **Reviewer:** Minh Trọng (`@ChickenDev-cyber`)
 
-Tiểu mục này trình bày các chỉ số thống kê định lượng của quá trình phân tích cú pháp mã nguồn TeX, dựng cây phân cấp văn bản và hợp nhất thư mục tài liệu tham khảo BibTeX (Milestone 2). Toàn bộ số liệu được trích xuất trực tiếp từ kết quả chạy thực tế trên **25,000 bài báo** của 5 thành viên.
+Mục này trình bày các chỉ số thống kê của công đoạn phân tích cú pháp mã nguồn TeX, dựng cây phân cấp tài liệu và hợp nhất thư mục BibTeX (Milestone 2) trên **25,000 bài báo** của 5 thành viên.
 
 ---
 
-## 1. Bảng chỉ số thống kê tổng hợp toàn nhóm Milestone 2
+## 1. Bảng thống kê tổng hợp toàn nhóm Milestone 2
 
-Dưới đây là các chỉ số định lượng then chốt của pipeline Milestone 2, tuân thủ quy định của đề bài:
+Dưới đây là các số liệu thống kê chính của pipeline Milestone 2:
 
-| STT | Chỉ số Thống kê theo Đề bài | Giá trị Định lượng Toàn Nhóm | Tỷ lệ / Đánh giá | Phương pháp & Ý nghĩa Kỹ thuật |
+| STT | Chỉ số thống kê | Giá trị toàn nhóm | Tỷ lệ / Trung bình | Ghi chú |
 |:---:|:---|:---:|:---:|:---|
 | **1** | **Tổng số bài báo phân tích (Total Publications)** | **25,000 bài** | **100.0%** | 5,000 bài/thành viên |
 | | * Bài báo phân tích thành công (Có TeX) | **22,961 bài** | **91.84%** | Có ít nhất một phiên bản phân tích thành công và dựng cây phân cấp |
 | | * Bài báo rỗng (PDF-only / Unsupported) | **2,039 bài** | **8.16%** | Tác giả chỉ nộp PDF hoặc định dạng không hỗ trợ trích xuất nguồn từ M1 |
-| **2** | **Tổng số phiên bản khai báo (Declared Versions)** | **40,896 phiên bản** | 1.636 ver/bài | Tính từ $v_1$ và toàn bộ mảng `revised_dates` trong siêu dữ liệu arXiv |
-| | * Phiên bản parse thành công (Có nguồn TeX) | **37,967 phiên bản** | **92.84%** | Dựng thành công cây phân cấp với nút gốc `document` |
-| | * Phiên bản rỗng được ghi nhận hợp lệ | **2,929 phiên bản** | **7.16%** | Tuân thủ đề bài: ghi nhận `nodes = []`, không sinh cạnh trong `hierarchy` |
+| **2** | **Tổng số phiên bản khai báo (Declared Versions)** | **40,896 phiên bản** | 1.636 ver/bài | Tính từ $v_1$ và toàn bộ danh sách ngày chỉnh sửa trong metadata arXiv |
+| | * Phiên bản parse thành công (Có nguồn TeX) | **37,967 phiên bản** | **92.84%** | Dựng được cây phân cấp với nút gốc `document` |
+| | * Phiên bản rỗng được ghi nhận hợp lệ | **2,929 phiên bản** | **7.16%** | Theo quy định đề bài: ghi nhận rỗng, không sinh cạnh giả trong `hierarchy` |
 | **3** | **Độ bao phủ Phiên bản (Version Coverage)** | **40,896 / 40,896 versions** | **100.0%** | 100% tất cả các phiên bản khai báo đều được theo dõi và xử lý nhất quán |
 | **4** | **Số phần tử nội dung (`elements`)** | | | |
 | | * Trước khi khử trùng lặp (Tổng cộng thô) | **16,223,222 elements** | 100.0% | Tổng số lần xuất hiện của các câu văn xuôi, công thức, bảng biểu... |
@@ -98,7 +98,7 @@ fig_kinds.update_layout(
 unified.render_plotly(fig_kinds, height=420)
 ```
 
-### B. Top 12 loại mục tài liệu tham khảo BibTeX (`bibtex_entry_type_top12`)
+### B. Top 12 loại mục tài liệu tham khảo BibTeX
 
 Trong tổng số **975,674 mục trích dẫn BibTeX**, các bài báo khoa học chủ yếu trích dẫn các bài báo tạp chí (`article`), tài liệu arXiv/pre-print (`misc`), và kỷ yếu hội nghị (`inproceedings`):
 
@@ -130,7 +130,7 @@ fig_bib.update_layout(
 unified.render_plotly(fig_bib, height=400)
 ```
 
-### C. Cơ cấu nguồn trích dẫn tài liệu tham khảo (`bib_source_counts_total`)
+### C. Cơ cấu nguồn trích xuất tài liệu tham khảo
 
 Quá trình trích xuất BibTeX của nhóm xử lý song song cả hai nguồn: tệp `.bib` độc lập và các khối lệnh `\bibitem` nội suy trong tệp `.tex`. Trong tổng số `19,260` bài có nguồn tham khảo (`.bib`, `\bibitem`, hoặc cả hai), có `56` bài dù có tệp/khối nguồn nhưng rỗng hoặc không trích xuất được mục nào, nên thực tế bảng `bibtex` ghi nhận **19,204 bài**.
 
@@ -182,14 +182,14 @@ unified.render_plotly(fig_pie, height=420)
 
 1. **Độ bao phủ đạt 100%:** Toàn bộ **40,896 phiên bản khai báo** đều được theo dõi trong pipeline phân tích cú pháp.
 2. **37,967 phiên bản có TeX hợp lệ (92.84%):** Được phân tích cây phân cấp hoàn chỉnh, tạo nút gốc `document` và các nhánh phần tử con.
-3. **2,929 phiên bản rỗng (7.16%):** Bao gồm các bài PDF-only hoặc phiên bản không tải được mã nguồn ở M1. Pipeline khởi tạo `VersionHierarchy` với `nodes = []`. Các phiên bản này không tạo cạnh giả trong bảng `hierarchy`, bảo đảm dữ liệu phản ánh chính xác thực tế khoa học.
+3. **2,929 phiên bản rỗng (7.16%):** Bao gồm các bài PDF-only hoặc phiên bản không tải được mã nguồn TeX ở M1. Hệ thống vẫn lưu bản ghi phiên bản với danh sách nút rỗng, không tạo cạnh giả trong bảng `hierarchy`, giúp tỷ lệ bao phủ phản ánh đúng dữ liệu thực tế.
 
 ---
 
-## 5. Hiệu quả tối ưu hóa của thuật toán khử trùng lặp
+## 5. Hiệu quả khử trùng lặp và hợp nhất BibTeX
 
 1. **Khử trùng lặp nội dung văn bản (`elements`):**
    - Thuật toán so khớp chính xác sau làm sạch (lọc bỏ các lệnh định dạng TeX và chuẩn hóa công thức toán học) giúp loại bỏ **5,125,033 phần tử trùng lặp**, tiết kiệm **31.59% số lượng phần tử** (từ 16.22 triệu phần tử thô xuống còn 11.10 triệu phần tử độc bản).
-   - Trong bảng `hierarchy`, các phiên bản cập nhật sau ($v_2, v_3, \dots$) chỉ cần trỏ `element_id` về phần tử đã tồn tại, giúp cấu trúc cơ sở dữ liệu quan hệ đạt độ nén tối đa.
-2. **Hợp nhất trường BibTeX (`Field Unionization`):**
-   - Thay vì ghi đè, pipeline hợp nhất các trường thông tin (`title`, `authors`, `year`, `doi`, `journal`, `url`) giữa các phiên bản bài báo, đảm bảo độ đầy đủ thông tin cao nhất phục vụ huấn luyện mô hình ghép nối trích dẫn ở Milestone 3.
+   - Trong bảng `hierarchy`, các phiên bản sau ($v_2, v_3, \dots$) chỉ cần trỏ `element_id` về phần tử đã có sẵn, tránh lặp lại nội dung văn bản.
+2. **Hợp nhất trường thông tin BibTeX:**
+   - Thay vì ghi đè làm mất thông tin cũ, pipeline hợp nhất các trường (`title`, `authors`, `year`, `doi`, `journal`, `url`) giữa các phiên bản bài báo, giữ đầy đủ thông tin phục vụ huấn luyện mô hình ghép nối trích dẫn ở Milestone 3.

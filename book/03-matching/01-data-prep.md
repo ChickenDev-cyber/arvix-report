@@ -26,7 +26,7 @@ m3 = unified.load_json("m3_unified_summary")
 OWNERS = ["huynh-nhi", "man-nhi", "hoang", "trong", "khang"]
 ```
 
-Mục này trình bày việc kiểm kê dữ liệu đầu vào từ Milestone 1 và 2, cùng các ràng buộc khóa `(arxiv_id, citation_key)` cần thỏa trước khi trích xuất đặc trưng. Đây là khâu đầu tiên của Chương 3: nó bảo đảm các khâu sau đọc đúng dữ liệu, đúng phiên bản và các bảng nối được với nhau.
+Mục này trình bày việc kiểm kê dữ liệu đầu vào từ Milestone 1 và 2, cùng các ràng buộc khóa `(arxiv_id, citation_key)` cần thỏa trước khi trích xuất đặc trưng. Đây là khâu đầu tiên của Chương 3, để các khâu sau đọc đúng dữ liệu, đúng phiên bản và các bảng nối được với nhau.
 
 ## 1. Đầu vào và phạm vi
 
@@ -90,7 +90,7 @@ unified.load_sample_csv("bibtex")[["arxiv_id", "citation_key", "entry_type", "ti
 :tags: [remove-input]
 :label: tbl-3-1-references
 :caption: Tập đích (bảng references) của cùng bài 2504.17523
-unified.load_sample_csv("references")[["arxiv_id", "ref_arxiv_id", "ref_title", "ref_submission_date"]]
+pd.read_csv(root / "data" / "unified" / "samples" / "references.csv", dtype={"arxiv_id": str, "ref_arxiv_id": str})[["arxiv_id", "ref_arxiv_id", "ref_title", "ref_submission_date"]]
 ```
 
 Mỗi mục BibTeX (ví dụ `bassily2015local`, "Local, private, efficient protocols for succinct histograms") sẽ được so với các dòng của bảng `references` cùng bài (ví dụ `1504.04686` cùng tiêu đề). Các mục 3.2 và 3.3 mô tả cách gán nhãn và chia dữ liệu trên các cặp này.

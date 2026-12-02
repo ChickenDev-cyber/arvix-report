@@ -96,7 +96,7 @@ File `.bbl` (danh mục tham khảo do BibTeX sinh sẵn) thuộc nhóm "khác" 
 
 ## 4. Phiên bản không có TeX vẫn được ghi nhận
 
-Một phiên bản được ghi nhận là không có TeX khi tác giả chỉ nộp PDF, nộp gói Word (DOCX), hoặc gói tar không chứa file `.tex` nào. Phiên bản này không bị bỏ qua: nó vẫn được ghi lại với danh sách file rỗng và dung lượng giữ lại bằng 0, và không bị tính là lỗi. Đề Milestone 2 yêu cầu phiên bản không có TeX phải được ghi là rỗng và tính vào độ phủ phiên bản, nên bản ghi rỗng này là cần thiết. Tóm lại, mỗi phiên bản có một trong bốn kết quả:
+Một phiên bản được ghi nhận là không có TeX khi tác giả chỉ nộp PDF, nộp gói Word (DOCX), hoặc gói tar không chứa file `.tex` nào. Phiên bản này không bị bỏ qua: nó vẫn được ghi lại với danh sách file rỗng và dung lượng giữ lại bằng 0, và không bị tính là lỗi. Đề Milestone 2 yêu cầu phiên bản không có TeX phải được ghi là rỗng và tính vào độ phủ phiên bản, nên bản ghi rỗng này là cần thiết. Mỗi phiên bản có một trong bốn kết quả:
 
 | Kết quả | Khi nào |
 |---|---|

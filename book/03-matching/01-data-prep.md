@@ -26,7 +26,7 @@ m3 = unified.load_json("m3_unified_summary")
 OWNERS = ["huynh-nhi", "man-nhi", "hoang", "trong", "khang"]
 ```
 
-Mục này trình bày việc kiểm kê dữ liệu đầu vào từ Milestone 1 và 2, cùng các ràng buộc khóa `(arxiv_id, citation_key)` cần thỏa trước khi trích xuất đặc trưng. Đây là khâu đầu tiên của Chương 3: nó bảo đảm các khâu sau đọc đúng dữ liệu, đúng phiên bản và các bảng nối được với nhau.
+Mục này trình bày việc kiểm kê dữ liệu đầu vào từ Milestone 1 và 2, cùng các ràng buộc khóa `(arxiv_id, citation_key)` cần thỏa trước khi trích xuất đặc trưng. Đây là khâu đầu tiên của Chương 3, để các khâu sau đọc đúng dữ liệu, đúng phiên bản và các bảng nối được với nhau.
 
 ## 1. Đầu vào và phạm vi
 

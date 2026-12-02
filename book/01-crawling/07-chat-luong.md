@@ -110,7 +110,7 @@ Danh sách phiên bản và danh sách trường thiếu không đưa vào bản
 :tags: [remove-input]
 :label: tbl-1-7-papers-sample
 :caption: 12 dòng thật của bảng papers
-unified.load_sample_csv("papers")
+pd.read_csv(root / "data" / "unified" / "samples" / "papers.csv", dtype={"arxiv_id": str})
 ```
 
 ## 3. Bảng `references`
@@ -134,7 +134,7 @@ Bảng `references` cuối cùng có 466,763 dòng từ 20,878 bài có ít nh�
 :tags: [remove-input]
 :label: tbl-1-7-references-sample
 :caption: 12 dòng thật của bảng references
-unified.load_sample_csv("references")
+pd.read_csv(root / "data" / "unified" / "samples" / "references.csv", dtype={"arxiv_id": str, "ref_arxiv_id": str})
 ```
 
 ## 4. Ghi chú về việc công bố dữ liệu
